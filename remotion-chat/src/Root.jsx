@@ -4,6 +4,7 @@ import { ChatVideo, FPS, VIDEO_DURATION } from './video.jsx';
 import bankaStory from './banka-story.json';
 import santajStory from './santaj-story.json';
 import maasStory from './maas-story.json';
+import dugunStory from './dugun-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -60,6 +61,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: maasStory, uiSounds: true, contactName: maasStory.contactName}}
+    />
+    <Composition
+      id="EskiSevgiliDugunShort"
+      component={ChatVideo}
+      durationInFrames={dugunStory.durationInFrames}
+      fps={dugunStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: dugunStory, uiSounds: true, contactName: dugunStory.contactName}}
     />
   </>
 );

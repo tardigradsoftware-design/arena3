@@ -5,9 +5,17 @@ import {ChatVideo} from '../remotion-chat/src/video.jsx';
 import santajStory from '../remotion-chat/src/santaj-story.json';
 import bankaStory from '../remotion-chat/src/banka-story.json';
 import maasStory from '../remotion-chat/src/maas-story.json';
+import dugunStory from '../remotion-chat/src/dugun-story.json';
 import './styles.css';
 
 const STORIES = {
+  dugun: {
+    data: dugunStory,
+    headline: <>Eski sevgilim<br/><em>evleniyormuş!</em></>,
+    description: 'Burak artık onu hiç düşünmüyor; sadece gece üçte düğün fotoğraflarına, gelinlik fiyatına ve salon konumuna bakmış.',
+    out: 'out/eski-sevgilim-evleniyormus.mp4',
+    sceneDefs: [[0, 'Evleniyormuş'], ['d08', 'Gece üçte'], ['d13', 'Nereden biliyorsun?'], ['d16', 'Organizasyon takibi']],
+  },
   maas: {
     data: maasStory,
     headline: <>Oğlum maaşım<br/><em>nihayet yattı!</em></>,
@@ -45,7 +53,7 @@ function Icon({name,size=20}) {
 
 function App(){
   const playerRef=useRef(null);
-  const [storyKey,setStoryKey]=useState('maas');
+  const [storyKey,setStoryKey]=useState('dugun');
   const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);

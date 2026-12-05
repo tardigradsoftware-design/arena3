@@ -3,7 +3,7 @@
   "title": "Örnek Hikaye",
   "preset": "reels",
   "contactName": "Kişi Adı",
-  "contactAvatar": "assets/ali-avatar.jpg",
+  "contactAvatar": "assets/default-avatar.jpg",
   "audioDir": "audio/ornek",
   "fps": 30,
   "leadInSec": 0.8,

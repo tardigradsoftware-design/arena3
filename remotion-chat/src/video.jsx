@@ -33,7 +33,7 @@ function Glyph({name, size=24, color='currentColor', style={}}) {
 function StatusBar({time,hasNotification}) {
   return <div style={{height:45,background:colors.header,display:'flex',alignItems:'center',padding:'0 38px',gap:10,color:'#263730',fontSize:20,fontWeight:650,letterSpacing:'-.5px'}}>
     <span>{time}</span>
-    {hasNotification && <div style={{display:'flex',alignItems:'center',gap:4,marginLeft:8,color:'#5d7166'}}><span style={{width:15,height:15,border:'1.8px solid currentColor',borderRadius:5,display:'grid',placeItems:'center',fontSize:9,lineHeight:1}}>↗</span><span style={{height:5,width:5,borderRadius:'50%',background:'#668978'}}/></div>}
+    {hasNotification && <div style={{display:'flex',alignItems:'center',gap:4,marginLeft:8,color:'#5d7166'}}><span style={{width:15,height:15,border:'1.8px solid currentColor',borderRadius:5,display:'grid',placeItems:'center',fontSize:9,lineHeight:1}}><svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M2.5 9.5L9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span style={{height:5,width:5,borderRadius:'50%',background:'#668978'}}/></div>}
     <div style={{flex:1}}/>
     <Glyph name="signal" size={21}/><Glyph name="wifi" size={21}/>
     <span style={{fontSize:17,marginLeft:2}}>84</span><Glyph name="battery" size={22}/>

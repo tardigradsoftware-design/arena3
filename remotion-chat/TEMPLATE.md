@@ -18,3 +18,6 @@ Tasarım her videoda aynıdır: `src/template.config.js` + `src/video.jsx`. Yeni
 - **Sağ (`x > 606`):** Beğeni / yorum / paylaş ikonlarının rayı için **122 px** boşluk bırakılır; sağdaki yeşil baloncuklar ikonların altında kalmaz.
 - Baloncuk sayısı/yüksekliği güvenli alanı aşarsa tüm sohbet gerçek scroll gibi yumuşakça yukarı kayar (5 baloncuk sınırı yoktur); tek sabit sınır alttır.
 - Önizlemedeki **"Güvenli alan"** düğmesi bu bölgeleri kırmızı katmanla gösterir (`preset: "full"` eski tam ekran yerleşimdir).
+
+## Sabit profil fotoğrafı
+- Yeni senaryolarda görsel üretme; `contactAvatar: "assets/default-avatar.jpg"` kullan.

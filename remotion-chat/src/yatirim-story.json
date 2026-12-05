@@ -2,7 +2,7 @@
   "title": "Ben Artık Yatırımcıyım",
   "preset": "reels",
   "contactName": "Kankiş",
-  "contactAvatar": "assets/kankis-avatar.jpg",
+  "contactAvatar": "assets/default-avatar.jpg",
   "audioDir": "audio/yatirim",
   "fps": 30,
   "leadInSec": 0.8,
@@ -10,7 +10,7 @@
   "defaultGapSec": 0.38,
   "tailSec": 1.8,
   "startClock": "14:32",
-  "durationInFrames": 1800,
+  "durationInFrames": 1830,
   "messages": [
     {
       "id": "y01",
@@ -20,156 +20,193 @@
       "text": "Kanka, sana çok önemli bir haberim var! 🚀",
       "sender": "Merto",
       "audio": "audio/yatirim/y01-merto.mp3",
-      "gapAfterSec": 0.38
+      "gapAfterSec": 0.38,
+      "voiceStartSec": 1.0,
+      "voiceDurationSec": 2.59
     },
     {
       "id": "y02",
-      "startFrame": 24,
+      "startFrame": 119,
       "side": "in",
       "time": "14:32",
       "text": "Hayırdır reis, şirketi falan mı satın aldın?",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y02-kankis.mp3",
-      "gapAfterSec": 0.36
+      "gapAfterSec": 0.36,
+      "voiceStartSec": 4.1667,
+      "voiceDurationSec": 2.66
     },
     {
       "id": "y03",
-      "startFrame": 24,
+      "startFrame": 216,
       "side": "out",
       "time": "14:32",
       "text": "Artık ben de yatırım dünyasına giriş yaptım.",
       "sender": "Merto",
       "audio": "audio/yatirim/y03-merto.mp3",
-      "gapAfterSec": 0.36
+      "gapAfterSec": 0.36,
+      "voiceStartSec": 7.4,
+      "voiceDurationSec": 2.515
     },
     {
       "id": "y04",
-      "startFrame": 24,
+      "startFrame": 308,
       "side": "in",
       "time": "14:32",
       "text": "Oha! Ne kadar sermayeyle başladın peki?",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y04-kankis.mp3",
-      "gapAfterSec": 0.42
+      "gapAfterSec": 0.42,
+      "voiceStartSec": 10.4667,
+      "voiceDurationSec": 2.772
     },
     {
       "id": "y05",
-      "startFrame": 24,
+      "startFrame": 410,
       "side": "out",
       "time": "14:32",
       "text": "Tam olarak üç yüz lirayla başladım.",
       "sender": "Merto",
       "audio": "audio/yatirim/y05-merto.mp3",
-      "gapAfterSec": 0.75
+      "gapAfterSec": 0.75,
+      "voiceStartSec": 13.8667,
+      "voiceDurationSec": 2.5
     },
     {
       "id": "y06",
-      "startFrame": 24,
+      "startFrame": 514,
       "side": "in",
       "time": "14:32",
       "text": "Kanka, sen yatırımcı değil, deneme sürümüsün! 😂",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y06-kankis.mp3",
-      "gapAfterSec": 0.65
+      "gapAfterSec": 0.65,
+      "voiceStartSec": 17.3333,
+      "voiceDurationSec": 3.24
     },
     {
       "id": "y07",
-      "startFrame": 24,
+      "startFrame": 637,
       "side": "out",
       "time": "14:32",
       "text": "Her büyük servet küçük adımlarla başlar oğlum.",
       "sender": "Merto",
       "audio": "audio/yatirim/y07-merto.mp3",
-      "gapAfterSec": 0.38
+      "gapAfterSec": 0.38,
+      "voiceStartSec": 21.4333,
+      "voiceDurationSec": 3.185
     },
     {
       "id": "y08",
-      "startFrame": 24,
+      "startFrame": 750,
       "side": "in",
       "time": "14:32",
       "text": "Doğru, seninki de küçük adımlarla bitmiş olabilir.",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y08-kankis.mp3",
-      "gapAfterSec": 0.55
+      "gapAfterSec": 0.55,
+      "voiceStartSec": 25.2,
+      "voiceDurationSec": 3.107
     },
     {
       "id": "y09",
-      "startFrame": 24,
+      "startFrame": 866,
       "side": "out",
       "time": "14:32",
       "text": "Oğlum sen anlamazsın, ben uzun vadeli düşünüyorum.",
       "sender": "Merto",
       "audio": "audio/yatirim/y09-merto.mp3",
-      "gapAfterSec": 0.38
+      "gapAfterSec": 0.38,
+      "voiceStartSec": 29.0667,
+      "voiceDurationSec": 2.95
     },
     {
       "id": "y10",
-      "startFrame": 24,
+      "startFrame": 972,
       "side": "in",
       "time": "14:32",
       "text": "Peki şu an portföyünde neler bulunuyor?",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y10-kankis.mp3",
-      "gapAfterSec": 0.4
+      "gapAfterSec": 0.4,
+      "voiceStartSec": 32.6,
+      "voiceDurationSec": 2.335
     },
     {
       "id": "y11",
-      "startFrame": 24,
+      "startFrame": 1060,
       "side": "out",
       "time": "14:32",
       "text": "İki tane hisse, biraz altın, biraz da Bitcoin var.",
       "sender": "Merto",
       "audio": "audio/yatirim/y11-merto.mp3",
-      "gapAfterSec": 0.4
+      "gapAfterSec": 0.4,
+      "voiceStartSec": 35.5333,
+      "voiceDurationSec": 3.884
     },
     {
       "id": "y12",
-      "startFrame": 24,
+      "startFrame": 1195,
       "side": "in",
       "time": "14:32",
       "text": "Güzelmiş, peki toplamda ne kadar kazandın?",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y12-kankis.mp3",
-      "gapAfterSec": 0.7
+      "gapAfterSec": 0.7,
+      "voiceStartSec": 40.0333,
+      "voiceDurationSec": 3.097
     },
     {
       "id": "y13",
-      "startFrame": 24,
+      "startFrame": 1315,
       "side": "out",
       "time": "14:32",
       "text": "Şimdilik yüz seksen lira zarardayım.",
       "sender": "Merto",
       "audio": "audio/yatirim/y13-merto.mp3",
-      "gapAfterSec": 0.45
+      "gapAfterSec": 0.45,
+      "keepHesitation": true,
+      "voiceStartSec": 44.0333,
+      "voiceDurationSec": 3.025
     },
     {
       "id": "y14",
-      "startFrame": 24,
+      "startFrame": 1425,
       "side": "in",
       "time": "14:32",
       "text": "Yani üç yüz lirayla girdin, tecrübe satın aldın.",
       "sender": "Kankiş",
       "audio": "audio/yatirim/y14-kankis.mp3",
-      "gapAfterSec": 0.65
+      "gapAfterSec": 0.65,
+      "keepHesitation": true,
+      "voiceStartSec": 47.7,
+      "voiceDurationSec": 3.025
     },
     {
       "id": "y15",
-      "startFrame": 24,
+      "startFrame": 1541,
       "side": "out",
       "time": "14:32",
       "text": "Neyse kanka, sen bana iki yüz lira atar mısın?",
       "sender": "Merto",
       "audio": "audio/yatirim/y15-merto.mp3",
-      "gapAfterSec": 0.6
+      "gapAfterSec": 0.6,
+      "voiceStartSec": 51.5667,
+      "voiceDurationSec": 2.825
     },
     {
       "id": "y16",
-      "startFrame": 24,
+      "startFrame": 1650,
       "side": "in",
       "time": "14:32",
       "text": "Olur reis, yatırımına ortak değil, zararına sponsor olayım! 😂",
       "sender": "Kankiş",
-      "audio": "audio/yatirim/y16-kankis.mp3"
+      "audio": "audio/yatirim/y16-kankis.mp3",
+      "keepHesitation": true,
+      "voiceStartSec": 55.2,
+      "voiceDurationSec": 3.99
     }
-  ]
+  ],
+  "masterAudio": "audio/yatirim/master.wav",
+  "masterAudioIncludesUi": true
 }

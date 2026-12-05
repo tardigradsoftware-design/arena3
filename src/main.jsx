@@ -1,21 +1,32 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
 import {ChatVideo} from '../remotion-chat/src/video.jsx';
-import activeStory from '../remotion-chat/src/santaj-story.json';
+import santajStory from '../remotion-chat/src/santaj-story.json';
+import bankaStory from '../remotion-chat/src/banka-story.json';
 import './styles.css';
 
-const FPS = activeStory.fps;
-const VIDEO_DURATION = activeStory.durationInFrames;
+const STORIES = {
+  santaj: {
+    data: santajStory,
+    headline: <>100 bin lira<br/><em>atmazsan…</em></>,
+    description: 'Tarık’a otel fotoğraflarıyla şantaj yapan bilinmeyen numara, hiç beklemediği bir karşı teklifle köşeye sıkışıyor.',
+    out: 'out/santajciya-ters-kose.mp4',
+    sceneDefs: [[0, 'Şantaj'], ['s04', 'Karşı teklif'], ['s07', 'Benim, Seda!'], ['s10', 'Kapıcı Haydar abi']],
+  },
+  banka: {
+    data: bankaStory,
+    headline: <>Ben aslında<br/><em>çok zenginim.</em></>,
+    description: 'Ali, Mert’e kimseye söylememesi gereken bir sır veriyor: bankalar onunla özel ilgileniyor.',
+    out: 'out/banka-sirri.mp4',
+    sceneDefs: [[0, 'Sır'], ['b04', 'Nasıl yani?'], ['b07', 'Hepsi.'], ['b09', 'Gerçek ortaya çıkıyor']],
+  },
+};
 
-const scenes = [
-  {frame:0, stamp:'00:00', title:'Şantaj'},
-  {frame:661, stamp:'00:22', title:'Karşı teklif'},
-  {frame:1539, stamp:'00:51', title:'Benim, Seda!'},
-  {frame:2190, stamp:'01:13', title:'Kapıcı Haydar abi'},
-];
-
-const ACTIVE_INPUT_PROPS = {dialogueSrc: null, storyData: activeStory, uiSounds: true, contactName: activeStory.contactName};
+function formatClock(frame, fps) {
+  const secs = Math.max(0, Math.floor(frame / fps));
+  return `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+}
 
 function Icon({name,size=20}) {
   if(name==='pause') return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>;
@@ -23,15 +34,26 @@ function Icon({name,size=20}) {
   if(name==='mute') return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6m0-6-5 6"/></svg>;
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 12 7-12 7z"/></svg>;
 }
-function formatClock(frame){const secs=Math.max(0,Math.floor(frame/FPS));return `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;}
 
 function App(){
   const playerRef=useRef(null);
+  const [storyKey,setStoryKey]=useState('santaj');
+  const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);
   const [started,setStarted]=useState(false);
   const [muted,setMuted]=useState(false);
   const [error,setError]=useState('');
+
+  const entry=STORIES[storyKey];
+  const story=entry.data;
+  const FPS=story.fps;
+  const VIDEO_DURATION=story.durationInFrames;
+  const scenes=useMemo(()=>entry.sceneDefs.map(([ref,title])=>{
+    const f=typeof ref==='number'?ref:(story.messages.find(m=>m.id===ref)?.startFrame??0);
+    return {frame:f,stamp:formatClock(f,FPS),title};
+  }),[entry,story,FPS]);
+  const inputProps=useMemo(()=>({dialogueSrc:null,storyData:story,uiSounds:true,contactName:story.contactName,showSafeGuides:showGuides}),[story,showGuides]);
 
   useEffect(()=>{
     const player=playerRef.current;if(!player)return;
@@ -51,6 +73,11 @@ function App(){
   }
   function seekTo(target){const player=playerRef.current;if(!player)return;const next=Math.max(0,Math.min(VIDEO_DURATION-1,Math.round(target)));setStarted(true);player.seekTo(next);setFrame(next);}
   function toggleSound(){const player=playerRef.current;if(!player)return;if(player.isMuted()){player.unmute();setMuted(false);}else{player.mute();setMuted(true);}}
+  function changeStory(key){
+    const player=playerRef.current;
+    if(player){player.pause();player.seekTo(0);}
+    setPlaying(false);setStarted(false);setFrame(0);setError('');setStoryKey(key);
+  }
 
   const sceneIndex=Math.max(0,scenes.findLastIndex(s=>frame>=s.frame));
   const progress=100*frame/(VIDEO_DURATION-1);
@@ -58,7 +85,7 @@ function App(){
     <header className="site-header">
       <div className="header-inner">
         <div className="brand"><span className="brand-mark">ms.</span><span>Mesaj Stüdyosu</span></div>
-        <span className="project-label">Şantajcıya Ters Köşe <i/> 9:16 taslak</span>
+        <span className="project-label">{story.title} <i/> Reels şablonu</span>
         <span className="header-state"><span className="live-dot"/> Önizleme</span>
       </div>
     </header>
@@ -66,35 +93,42 @@ function App(){
     <main className="layout">
       <section className="story-column">
         <div className="eyebrow"><span/> SESLİ SOHBET VİDEOSU</div>
-        <h1>100 bin lira<br/><em>atmazsan…</em></h1>
-        <p className="story-description">Tarık’a otel fotoğraflarıyla şantaj yapan bilinmeyen numara, hiç beklemediği bir karşı teklifle köşeye sıkışıyor.</p>
-        <div className="meta-row"><span>9:16 DİKEY</span><i/>{activeStory.messages.length} MESAJ<i/>{formatClock(VIDEO_DURATION)}</div>
+        <h1>{entry.headline}</h1>
+        <p className="story-description">{entry.description}</p>
+        <div className="meta-row"><span>9:16 DİKEY</span><i/>{story.messages.length} MESAJ<i/>{formatClock(VIDEO_DURATION,FPS)}</div>
         <div className="scene-list" aria-label="Sahneye atla">
-          {scenes.map((scene,index)=><button key={scene.stamp} className={`scene-link ${sceneIndex===index?'active':''}`} onClick={()=>seekTo(scene.frame)}>
+          {scenes.map((scene,index)=><button key={scene.title} className={`scene-link ${sceneIndex===index?'active':''}`} onClick={()=>seekTo(scene.frame)}>
             <span className="scene-time">{scene.stamp}</span><span className="scene-title">{scene.title}</span><span className="scene-arrow">↗</span>
           </button>)}
         </div>
-        <p className="safe-note">Önizleme cihaz çerçevesizdir. Sohbet metinleri dikey videonun güvenli kenar boşluklarında kalır.</p>
+        <p className="safe-note">Kilitli Reels şablonu: mesajlar üst arayüzün altında (y 214+), açıklama bandının üstünde (y ≤ 944) ve sağ ikon rayının solunda (x ≤ 598) kalır.</p>
       </section>
 
       <section className="preview-column" aria-label="Video önizlemesi">
-        <div className="preview-heading"><span>CANLI ÖNİZLEME</span><span>720 × 1280</span></div>
+        <div className="preview-heading" style={{gap:8}}>
+          <select aria-label="Hikâye seç" value={storyKey} onChange={e=>changeStory(e.target.value)} style={{fontSize:10,fontWeight:700,padding:'4px 6px',borderRadius:6,border:'1px solid #d5e2d6',background:'#fbfcfa',color:'#355343',maxWidth:145}}>
+            {Object.entries(STORIES).map(([k,v])=><option key={k} value={k}>{v.data.title}</option>)}
+          </select>
+          <button onClick={()=>setShowGuides(g=>!g)} style={{fontSize:10,fontWeight:800,padding:'4px 8px',borderRadius:6,border:`1px solid ${showGuides?'#ef4444':'#d5e2d6'}`,background:showGuides?'#fef2f2':'#fbfcfa',color:showGuides?'#b91c1c':'#355343'}}>
+            Güvenli alan: {showGuides?'Açık':'Kapalı'}
+          </button>
+        </div>
         <div className="player-window">
-          <Player ref={playerRef} component={ChatVideo} inputProps={ACTIVE_INPUT_PROPS} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
+          <Player ref={playerRef} component={ChatVideo} inputProps={inputProps} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
           {!started&&<button className="poster-button" onClick={togglePlayback} aria-label="Videoyu baştan oynat"><span className="poster-play"><Icon name="play" size={20}/></span><span>Önizlemeyi oynat</span></button>}
         </div>
         <div className="player-controls">
           <button className="play-control" onClick={togglePlayback} aria-label={playing?'Duraklat':'Oynat'}><Icon name={playing?'pause':'play'}/></button>
-          <span className="timecode">{formatClock(frame)}</span>
+          <span className="timecode">{formatClock(frame,FPS)}</span>
           <input className="seekbar" aria-label="Video zaman çizelgesi" type="range" min="0" max={VIDEO_DURATION-1} value={frame} style={{'--progress':`${progress}%`}} onChange={e=>seekTo(Number(e.target.value))}/>
-          <span className="timecode muted-time">{formatClock(VIDEO_DURATION)}</span>
+          <span className="timecode muted-time">{formatClock(VIDEO_DURATION,FPS)}</span>
           <button className="sound-control" onClick={toggleSound} aria-label={muted?'Sesi aç':'Sesi kapat'}><Icon name={muted?'mute':'volume'}/></button>
         </div>
         {error&&<p className="player-error" role="alert">{error}</p>}
-        <p className="preview-footnote">Hafif arayüz efektleri var; konuşmalar önde.</p>
+        <p className="preview-footnote">Kırmızı alanlar Instagram/TikTok arayüzüdür; MP4’e katman eklenmez.</p>
       </section>
     </main>
-    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 HAZIR • out/santajciya-ters-kose.mp4</span></footer>
+    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 • {entry.out}</span></footer>
   </div>;
 }
 

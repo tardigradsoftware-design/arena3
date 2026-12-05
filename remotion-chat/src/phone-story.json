@@ -1,4 +1,6 @@
 {
+  "title": null,
+  "preset": "full",
   "fps": 30,
   "durationInFrames": 1111,
   "messages": [

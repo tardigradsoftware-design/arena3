@@ -1,15 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import story from './phone-story.json';
+import {TEMPLATE, getPreset} from './template.config.js';
 
 // Shared, word-checked speech timeline. The visual additions never move or trim a spoken turn.
 export const FPS = story.fps;
 export const VIDEO_DURATION = story.durationInFrames;
 
-const colors = {
-  ink: '#172621', muted: '#8a9892', green: '#087a58', outgoing: '#d9fdd3', incoming: '#ffffff',
-  paper: '#efeae2', header: '#fbfcfa', line: '#e7ebe7', blue: '#51a8d4',
-};
+const colors = TEMPLATE.colors;
 
 // A faint original wallpaper illustration, not a screenshot of the WhatsApp product.
 const pattern = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220"><g fill="none" stroke="#9da396" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".16"><path d="M35 27l12 14-12 14-12-14zM22 41h25M148 20c-4 7-4 13 0 19 4-6 4-12 0-19zM163 66c16-8 27 9 18 20-8 8-22 4-25-5M52 99c12-9 27-7 35 5l-26 15zM110 114l12-14 10 15-12 10zM24 182c7-13 22-14 30 0M37 179v16M152 165c-9 0-17 7-17 16h32c0-9-6-16-15-16zM156 181v13M181 123l15 8-14 9-14-9zM91 184c8-6 19-2 21 6M92 198l20-8"/><circle cx="86" cy="41" r="10"/><circle cx="107" cy="62" r="3"/><circle cx="194" cy="39" r="7"/><path d="M13 136l12 9m82-67l9-7M74 163l9-10m89-54l8-9"/></g></svg>`)}`;
@@ -70,18 +68,18 @@ function CheckMarks({delivered,read}) {
   </svg>;
 }
 
-function Bubble({message,frame}) {
+function Bubble({message,frame,preset}) {
   const {fps}=useVideoConfig();
   const age=Math.max(0,frame-message.startFrame);
   const arrival=spring({frame:age,fps,config:{damping:19,stiffness:215,mass:.55}});
   const opacity=interpolate(age,[0,8],[0,1],{extrapolateRight:'clamp'});
   const outgoing=message.side==='out';
   const color=outgoing?colors.outgoing:colors.incoming;
-  return <div style={{alignSelf:outgoing?'flex-end':'flex-start',maxWidth:'82%',minWidth:180,position:'relative',transform:`translateY(${Math.round((1-arrival)*18)}px) scale(${.985+.015*arrival})`,transformOrigin:outgoing?'right bottom':'left bottom',opacity,filter:'drop-shadow(0 1px 1px #353f351a)'}}>
+  return <div style={{alignSelf:outgoing?'flex-end':'flex-start',maxWidth:`${Math.round(preset.maxBubbleRatio*100)}%`,minWidth:160,position:'relative',transform:`translateY(${Math.round((1-arrival)*18)}px) scale(${.985+.015*arrival})`,transformOrigin:outgoing?'right bottom':'left bottom',opacity,filter:'drop-shadow(0 1px 1px #353f351a)'}}>
     <div style={{position:'absolute',top:0,[outgoing?'right':'left']:-7,width:17,height:16,background:color,clipPath:outgoing?'polygon(0 0,100% 0,0 100%)':'polygon(0 0,100% 0,100% 100%)'}}/>
     <div style={{position:'relative',background:color,borderRadius:outgoing?'13px 3px 13px 13px':'3px 13px 13px 13px',padding:'12px 15px 10px',color:colors.ink}}>
-      <div style={{fontSize:25,lineHeight:1.31,fontWeight:400,letterSpacing:'-.38px',overflowWrap:'break-word'}}>{message.text}</div>
-      <div style={{height:22,display:'flex',alignItems:'end',justifyContent:'flex-end',gap:5,color:'#82938b',marginTop:3,fontSize:16,fontWeight:400,lineHeight:1}}><span>{message.time}</span>{outgoing&&<CheckMarks delivered={age>=13} read={age>=39}/>}</div>
+      <div style={{fontSize:preset.fontSize,lineHeight:Number((preset.lineHeightPx/preset.fontSize).toFixed(3)),fontWeight:400,letterSpacing:'-.38px',overflowWrap:'break-word'}}>{message.text}</div>
+      <div style={{height:22,display:'flex',alignItems:'end',justifyContent:'flex-end',gap:5,color:'#82938b',marginTop:3,fontSize:16,fontWeight:400,lineHeight:1}}><span>{message.time}</span>{outgoing&&<CheckMarks delivered={age>=TEMPLATE.deliveredAfterFrames} read={age>=TEMPLATE.readAfterFrames}/>}</div>
     </div>
   </div>;
 }
@@ -94,7 +92,7 @@ function TypingBubble({frame}) {
 }
 
 function Composer({next,frame}) {
-  const composing=next?.side==='out' && next.startFrame-frame<=32 && next.startFrame-frame>0;
+  const composing=next?.side==='out' && next.startFrame-frame<=TEMPLATE.typingLeadFrames && next.startFrame-frame>0;
   const typed=composing?next.text.slice(0,Math.max(1,Math.min(29,Math.round((32-(next.startFrame-frame))/32*29)))):'';
   return <div style={{height:90,position:'absolute',bottom:26,left:0,right:0,background:'#f7f8f6',display:'flex',alignItems:'center',gap:13,padding:'10px 34px',borderTop:'1px solid #e9ebe7',zIndex:4}}>
     <Glyph name="plus" size={29} color="#577369" style={{marginRight:2}}/>
@@ -107,8 +105,8 @@ function Composer({next,frame}) {
   </div>;
 }
 
-function estimateBubbleHeight(text) {
-  const maxUnits=43.5;
+function estimateBubbleHeight(text,preset) {
+  const maxUnits=preset.maxLineUnits;
   const weight=ch=>{
     if(' ilıtfj.,;:!\'’'.includes(ch)) return 0.62;
     if(ch===' ') return 0.52;
@@ -123,16 +121,21 @@ function estimateBubbleHeight(text) {
     if(cur+space+w>maxUnits&&cur>0){lines++;cur=w;}
     else cur+=space+w;
   }
-  return Math.round(lines*33+47);
+  return Math.round(lines*preset.lineHeightPx+preset.bubbleMetaPx);
 }
 
-function Thread({frame,visible,typing}) {
+function Thread({frame,visible,typing,preset}) {
   const {fps}=useVideoConfig();
-  const maxStack=886-(typing?61:0);
-  const heights=visible.map(m=>estimateBubbleHeight(m.text));
-  let total=0,startIdx=visible.length-1;
-  for(let i=visible.length-1;i>=0&&visible.length-i<=5;i--){
-    const add=heights[i]+(total>0?12:0);
+  const gap=TEMPLATE.gap;
+  const showEncryption=visible.length<4;
+  const stackTop=preset.messageTop-preset.topChrome;
+  const encClear=showEncryption?Math.max(stackTop,150):stackTop;
+  const stackBottom=preset.messageBottom-preset.topChrome;
+  const maxStack=(stackBottom-encClear)-(typing?49+gap:0);
+  const heights=visible.map(m=>estimateBubbleHeight(m.text,preset));
+  let total=0,startIdx=Math.max(0,visible.length-1);
+  for(let i=visible.length-1;i>=0&&visible.length-i<=TEMPLATE.maxVisibleBubbles;i--){
+    const add=heights[i]+(total>0?gap:0);
     if(total+add>maxStack&&i<visible.length-1) break;
     total+=add;startIdx=i;
   }
@@ -142,33 +145,50 @@ function Thread({frame,visible,typing}) {
   const newest=visible.at(-1);
   let shiftY=0;
   if(newest&&startIdx>0&&dropped.length>0&&frame>=newest.startFrame&&frame-newest.startFrame<25){
-    const droppedSum=dropped.at(-1)+12;
-    const delta=(heights.at(-1)+12)-droppedSum;
+    const droppedSum=dropped.at(-1)+gap;
+    const delta=(heights.at(-1)+gap)-droppedSum;
     const age=Math.max(0,frame-newest.startFrame);
     const sp=spring({frame:age,fps,config:{damping:20,stiffness:210,mass:.6}});
     shiftY=(1-sp)*delta;
   }
-  const showEncryption=visible.length<4;
-  return <div style={{position:'absolute',top:143,bottom:116,left:0,right:0,overflow:'hidden',background:colors.paper,backgroundImage:`url("${pattern}")`,backgroundSize:'220px 220px'}}>
+  return <div style={{position:'absolute',top:preset.topChrome,bottom:preset.bottomChrome,left:0,right:0,overflow:'hidden',background:colors.paper,backgroundImage:`url("${pattern}")`,backgroundSize:'220px 220px'}}>
     <div style={{position:'absolute',top:23,left:0,right:0,display:'flex',flexDirection:'column',alignItems:'center',gap:17,zIndex:1,pointerEvents:'none'}}>
       <div style={{padding:'8px 18px',background:'#fffefb',color:'#64746b',fontSize:17,fontWeight:600,letterSpacing:'.02em',borderRadius:10,boxShadow:'0 1px 2px #2a362018'}}>BUGÜN</div>
       {showEncryption&&<div style={{width:500,padding:'13px 16px',borderRadius:10,background:'#fff5d9',boxShadow:'0 1px 1px #4c461716',textAlign:'center',fontSize:16,lineHeight:1.3,color:'#77704c'}}><span style={{color:'#988740',marginRight:5}}>◈</span> Bu sohbetteki mesajlar ve aramalar uçtan uca şifrelidir.</div>}
     </div>
-    <div style={{width:'100%',height:'100%',padding:'25px 38px 32px',display:'flex',flexDirection:'column',justifyContent:'flex-end',gap:12,position:'relative',zIndex:2,transform:shiftY?`translateY(${shiftY}px)`:undefined}}>
-      {display.map(m=><Bubble key={m.id} message={m} frame={frame}/>)}
+    <div style={{position:'absolute',left:0,right:0,top:encClear,height:Math.max(120,stackBottom-encClear),padding:`0 ${preset.paddingRight}px 0 ${preset.paddingLeft}px`,display:'flex',flexDirection:'column',justifyContent:'flex-end',gap,zIndex:2,transform:shiftY?`translateY(${shiftY}px)`:undefined}}>
+      {display.map(m=><Bubble key={m.id} message={m} frame={frame} preset={preset}/>)}
       {typing&&<TypingBubble frame={frame}/>}
     </div>
     {startIdx>0&&<div style={{position:'absolute',top:0,left:0,right:0,height:31,background:'linear-gradient(#efeae2,transparent)',zIndex:3,pointerEvents:'none'}}/>}
   </div>;
 }
 
-export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali'})=>{
+function SafeGuides({preset}) {
+  const u=preset.unsafe;
+  if(!u) return null;
+  const label={fontSize:15,fontWeight:800,letterSpacing:'.06em',color:'#ffb3b3',textAlign:'center',textShadow:'0 1px 3px #000'};
+  return <div style={{position:'absolute',inset:0,zIndex:20,pointerEvents:'none',fontFamily:'Arial, sans-serif'}}>
+    <div style={{position:'absolute',top:0,left:0,right:0,height:u.top,background:'rgba(220,38,38,.30)',borderBottom:'2px dashed #ef4444',display:'flex',alignItems:'flex-end',justifyContent:'center',paddingBottom:3}}><span style={{...label,fontSize:11,background:'rgba(127,29,29,.8)',padding:'2px 8px',borderRadius:6}}>ÜST ARAYÜZ ALANI (0–{u.top})</span></div>
+    <div style={{position:'absolute',top:u.bottom,left:0,right:0,bottom:0,background:'rgba(220,38,38,.34)',borderTop:'2px dashed #ef4444',display:'flex',flexDirection:'column',alignItems:'center',paddingTop:12,gap:6}}>
+      <span style={label}>@profil adın · Açıklama metni · ♫ Ses adı</span>
+      <span style={{...label,fontSize:13,color:'#ffd5d5'}}>ALT AÇIKLAMA ALANI ({u.bottom}–1280) — MESAJ YOK</span>
+    </div>
+    <div style={{position:'absolute',left:u.rightRailX,right:0,top:u.rightRailTop,height:u.bottom-u.rightRailTop,background:'rgba(220,38,38,.28)',borderLeft:'2px dashed #ef4444',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'space-evenly'}}>
+      {['♥','💬','↗','⋯'].map(ic=><div key={ic} style={{width:46,height:46,borderRadius:'50%',background:'rgba(0,0,0,.35)',display:'grid',placeItems:'center',color:'#fff',fontSize:24}}>{ic}</div>)}
+    </div>
+    <div style={{position:'absolute',left:preset.paddingLeft,right:preset.paddingRight,top:preset.messageTop,bottom:1280-preset.messageBottom,border:'2px solid rgba(34,197,94,.85)',borderRadius:8}}/>
+  </div>;
+}
+
+export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali',showSafeGuides=false})=>{
   const frame=useCurrentFrame();
   const messages=storyData.messages;
   const masterSrc=storyData.masterAudio||dialogueSrc;
+  const preset=getPreset(storyData);
   const visible=messages.filter(m=>frame>=m.startFrame);
   const next=messages.find(m=>frame<m.startFrame);
-  const typing=Boolean(next?.side==='in'&&next.startFrame-frame<=32);
+  const typing=Boolean(next?.side==='in'&&next.startFrame-frame<=TEMPLATE.typingLeadFrames);
   const currentTime=visible.at(-1)?.time || messages[0]?.time || '03:14';
   const recentIncoming=visible.at(-1)?.side==='in'&&frame-visible.at(-1).startFrame<60;
   const revealMsg=[...visible].reverse().find(m=>m.revealContact);
@@ -178,7 +198,8 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
   return <AbsoluteFill style={{background:colors.paper,fontFamily:'Arial, Helvetica, sans-serif',overflow:'hidden'}}>
     <StatusBar time={currentTime} hasNotification={recentIncoming}/>
     <ChatHeader typing={typing} contactName={activeName} avatarSrc={activeAvatar}/>
-    <Thread frame={frame} visible={visible} typing={typing}/>
+    <Thread frame={frame} visible={visible} typing={typing} preset={preset}/>
+    {showSafeGuides&&<SafeGuides preset={preset}/>}
     <Composer next={next} frame={frame}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:'#f7f8f6',zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:'#202e29'}}/></div>
     {masterSrc&&<Audio src={staticFile(masterSrc)} />}

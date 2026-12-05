@@ -1,5 +1,6 @@
 {
   "title": "Banka Sırrı",
+  "preset": "reels",
   "contactName": "Ali",
   "fps": 30,
   "durationInFrames": 799,

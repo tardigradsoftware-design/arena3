@@ -1,0 +1,36 @@
+{
+  "id": "OrnekHikaye",
+  "title": "Örnek Hikaye",
+  "preset": "reels",
+  "contactName": "Kişi Adı",
+  "contactAvatar": "assets/ali-avatar.jpg",
+  "audioDir": "audio/ornek",
+  "fps": 30,
+  "leadInSec": 0.8,
+  "voiceDelaySec": 0.2,
+  "defaultGapSec": 0.38,
+  "tailSec": 1.6,
+  "startClock": "23:30",
+  "durationInFrames": 300,
+  "messages": [
+    {
+      "id": "m01",
+      "startFrame": 24,
+      "side": "in",
+      "time": "23:30",
+      "text": "Karşı tarafın ilk mesajı (solda beyaz).",
+      "sender": "Kişi",
+      "audio": "audio/ornek/m01.mp3",
+      "gapAfterSec": 0.38
+    },
+    {
+      "id": "m02",
+      "startFrame": 120,
+      "side": "out",
+      "time": "23:30",
+      "text": "Telefon sahibinin cevabı (sağda yeşil).",
+      "sender": "Tarık",
+      "audio": "audio/ornek/m02.mp3"
+    }
+  ]
+}

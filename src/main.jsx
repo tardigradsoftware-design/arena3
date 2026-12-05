@@ -4,9 +4,17 @@ import {Player} from '@remotion/player';
 import {ChatVideo} from '../remotion-chat/src/video.jsx';
 import santajStory from '../remotion-chat/src/santaj-story.json';
 import bankaStory from '../remotion-chat/src/banka-story.json';
+import maasStory from '../remotion-chat/src/maas-story.json';
 import './styles.css';
 
 const STORIES = {
+  maas: {
+    data: maasStory,
+    headline: <>Oğlum maaşım<br/><em>nihayet yattı!</em></>,
+    description: 'Mert bu ay kesinlikle para biriktirmeye başlıyor; Emre ise planın küçük bir açığını yakalıyor.',
+    out: 'out/maas-ve-birikim.mp4',
+    sceneDefs: [[0, 'Maaş yattı'], ['m07', 'Kredi kartı planı'], ['m12', 'Maaşı beslemek'], ['m15', 'Beş yüz lira']],
+  },
   santaj: {
     data: santajStory,
     headline: <>100 bin lira<br/><em>atmazsan…</em></>,
@@ -37,7 +45,7 @@ function Icon({name,size=20}) {
 
 function App(){
   const playerRef=useRef(null);
-  const [storyKey,setStoryKey]=useState('santaj');
+  const [storyKey,setStoryKey]=useState('maas');
   const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);

@@ -3,6 +3,7 @@ import { Composition } from 'remotion';
 import { ChatVideo, FPS, VIDEO_DURATION } from './video.jsx';
 import bankaStory from './banka-story.json';
 import santajStory from './santaj-story.json';
+import maasStory from './maas-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -50,6 +51,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: santajStory, uiSounds: true, contactName: santajStory.contactName}}
+    />
+    <Composition
+      id="MaasParaBiriktirmeShort"
+      component={ChatVideo}
+      durationInFrames={maasStory.durationInFrames}
+      fps={maasStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: maasStory, uiSounds: true, contactName: maasStory.contactName}}
     />
   </>
 );

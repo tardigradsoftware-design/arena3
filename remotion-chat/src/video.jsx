@@ -124,43 +124,52 @@ function estimateBubbleHeight(text,preset) {
   return Math.round(lines*preset.lineHeightPx+preset.bubbleMetaPx);
 }
 
-function Thread({frame,visible,typing,preset}) {
+function Thread({frame,visible,typing,preset,next}) {
   const {fps}=useVideoConfig();
   const gap=TEMPLATE.gap;
   const showEncryption=visible.length<4;
-  const stackTop=preset.messageTop-preset.topChrome;
-  const encClear=showEncryption?Math.max(stackTop,150):stackTop;
-  const stackBottom=preset.messageBottom-preset.topChrome;
-  const maxStack=(stackBottom-encClear)-(typing?49+gap:0);
+  const baseTop=preset.messageTop-preset.topChrome;
+  const clipTop=showEncryption?Math.max(baseTop,146):baseTop;
+  const viewportH=Math.max(120,preset.messageBottom-preset.topChrome-clipTop);
   const heights=visible.map(m=>estimateBubbleHeight(m.text,preset));
-  let total=0,startIdx=Math.max(0,visible.length-1);
-  for(let i=visible.length-1;i>=0&&visible.length-i<=TEMPLATE.maxVisibleBubbles;i--){
-    const add=heights[i]+(total>0?gap:0);
-    if(total+add>maxStack&&i<visible.length-1) break;
-    total+=add;startIdx=i;
-  }
-  startIdx=Math.max(0,startIdx);
-  const display=visible.slice(startIdx);
-  const dropped=heights.slice(0,startIdx);
-  const newest=visible.at(-1);
+  const stackH=(list,withTyping)=>{
+    if(!list.length&&!withTyping) return 0;
+    return list.reduce((a,b)=>a+b,0)+(list.length?list.length-1:0)*gap+(withTyping?(list.length?gap:0)+49:0);
+  };
+  const currH=stackH(heights,typing);
+  const currScroll=Math.max(0,currH-viewportH);
+
+  // Smooth WhatsApp-like upward scroll when a new bubble or typing indicator grows the stack.
   let shiftY=0;
-  if(newest&&startIdx>0&&dropped.length>0&&frame>=newest.startFrame&&frame-newest.startFrame<25){
-    const droppedSum=dropped.at(-1)+gap;
-    const delta=(heights.at(-1)+gap)-droppedSum;
-    const age=Math.max(0,frame-newest.startFrame);
-    const sp=spring({frame:age,fps,config:{damping:20,stiffness:210,mass:.6}});
+  let changeFrame=0,prevH=currH;
+  const newest=visible.at(-1);
+  if(typing&&next&&next.startFrame-frame<=TEMPLATE.typingLeadFrames){
+    changeFrame=Math.max(0,next.startFrame-TEMPLATE.typingLeadFrames);
+    prevH=stackH(heights,false);
+  }else if(newest&&frame>=newest.startFrame){
+    changeFrame=newest.startFrame;
+    const hadTyping=newest.side==='in';
+    prevH=stackH(heights.slice(0,-1),hadTyping);
+  }
+  const prevScroll=Math.max(0,prevH-viewportH);
+  const delta=currScroll-prevScroll;
+  if(delta!==0&&frame>=changeFrame&&frame-changeFrame<28){
+    const sp=spring({frame:frame-changeFrame,fps,config:{damping:21,stiffness:220,mass:.55}});
     shiftY=(1-sp)*delta;
   }
+
   return <div style={{position:'absolute',top:preset.topChrome,bottom:preset.bottomChrome,left:0,right:0,overflow:'hidden',background:colors.paper,backgroundImage:`url("${pattern}")`,backgroundSize:'220px 220px'}}>
-    <div style={{position:'absolute',top:23,left:0,right:0,display:'flex',flexDirection:'column',alignItems:'center',gap:17,zIndex:1,pointerEvents:'none'}}>
+    <div style={{position:'absolute',top:20,left:0,right:0,display:'flex',flexDirection:'column',alignItems:'center',gap:15,zIndex:4,pointerEvents:'none'}}>
       <div style={{padding:'8px 18px',background:'#fffefb',color:'#64746b',fontSize:17,fontWeight:600,letterSpacing:'.02em',borderRadius:10,boxShadow:'0 1px 2px #2a362018'}}>BUGÜN</div>
       {showEncryption&&<div style={{width:500,padding:'13px 16px',borderRadius:10,background:'#fff5d9',boxShadow:'0 1px 1px #4c461716',textAlign:'center',fontSize:16,lineHeight:1.3,color:'#77704c'}}><span style={{color:'#988740',marginRight:5}}>◈</span> Bu sohbetteki mesajlar ve aramalar uçtan uca şifrelidir.</div>}
     </div>
-    <div style={{position:'absolute',left:0,right:0,top:encClear,height:Math.max(120,stackBottom-encClear),padding:`0 ${preset.paddingRight}px 0 ${preset.paddingLeft}px`,display:'flex',flexDirection:'column',justifyContent:'flex-end',gap,zIndex:2,transform:shiftY?`translateY(${shiftY}px)`:undefined}}>
-      {display.map(m=><Bubble key={m.id} message={m} frame={frame} preset={preset}/>)}
-      {typing&&<TypingBubble frame={frame}/>}
+    <div style={{position:'absolute',left:0,right:0,top:clipTop,height:viewportH,overflow:'hidden',padding:`0 ${preset.paddingRight}px 0 ${preset.paddingLeft}px`,zIndex:2}}>
+      <div style={{height:'100%',display:'flex',flexDirection:'column',justifyContent:'flex-end',gap,transform:shiftY?`translateY(${shiftY}px)`:undefined}}>
+        {visible.map(m=><Bubble key={m.id} message={m} frame={frame} preset={preset}/>)}
+        {typing&&<TypingBubble frame={frame}/>}
+      </div>
     </div>
-    {startIdx>0&&<div style={{position:'absolute',top:0,left:0,right:0,height:31,background:'linear-gradient(#efeae2,transparent)',zIndex:3,pointerEvents:'none'}}/>}
+    <div style={{position:'absolute',top:clipTop-1,left:0,right:0,height:24,background:'linear-gradient(rgba(239,234,226,.96) 15%,rgba(239,234,226,0))',zIndex:3,pointerEvents:'none'}}/>
   </div>;
 }
 
@@ -198,7 +207,7 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
   return <AbsoluteFill style={{background:colors.paper,fontFamily:'Arial, Helvetica, sans-serif',overflow:'hidden'}}>
     <StatusBar time={currentTime} hasNotification={recentIncoming}/>
     <ChatHeader typing={typing} contactName={activeName} avatarSrc={activeAvatar}/>
-    <Thread frame={frame} visible={visible} typing={typing} preset={preset}/>
+    <Thread frame={frame} visible={visible} typing={typing} preset={preset} next={next}/>
     {showSafeGuides&&<SafeGuides preset={preset}/>}
     <Composer next={next} frame={frame}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:'#f7f8f6',zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:'#202e29'}}/></div>

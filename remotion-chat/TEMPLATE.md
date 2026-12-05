@@ -13,8 +13,8 @@ Tasarım her videoda aynıdır: `src/template.config.js` + `src/video.jsx`. Yeni
 4. `Root.jsx` içine aynı `ChatVideo` bileşeniyle bir `<Composition>` ekle. Önizlemede kontrol et, onay sonrası tek kez MP4 al.
 
 ## Güvenli bölge (`preset: "reels"`, varsayılan) — 720×1280
-- **Üst (`y < 214`):** Instagram/TikTok üst çubuğu alanına hiçbir mesaj baloncuğu girmez.
+- **Üst (`y < 206`):** Mesajlar BUGÜN rozetinin hemen altına kadar dolar; dolduktan sonra WhatsApp gibi yumuşakça yukarı kayar, başlık ve üst arayüz alanına girmez.
 - **Alt (`y > 944`):** Instagram profili, açıklama, ses adı ve Shorts alt barı için **336 px** boş bırakılır.
 - **Sağ (`x > 606`):** Beğeni / yorum / paylaş ikonlarının rayı için **122 px** boşluk bırakılır; sağdaki yeşil baloncuklar ikonların altında kalmaz.
-- Baloncuk sayısı/yüksekliği güvenli alanı aşarsa eski mesajlar otomatik ve yumuşak kayarak yukarı çıkar.
+- Baloncuk sayısı/yüksekliği güvenli alanı aşarsa tüm sohbet gerçek scroll gibi yumuşakça yukarı kayar (5 baloncuk sınırı yoktur); tek sabit sınır alttır.
 - Önizlemedeki **"Güvenli alan"** düğmesi bu bölgeleri kırmızı katmanla gösterir (`preset: "full"` eski tam ekran yerleşimdir).

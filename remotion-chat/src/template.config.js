@@ -26,7 +26,7 @@ export const TEMPLATE = {
   readAfterFrames: 39,
   typingLeadFrames: 30,
   composeLeadFrames: 30,
-  maxVisibleBubbles: 5,
+  maxVisibleBubbles: 50, // no artificial bubble cap; thread scrolls under BUGÜN
 };
 
 // Platform overlays at 720x1280 (Reels / TikTok / Shorts):
@@ -37,7 +37,7 @@ export const SAFE_PRESETS = {
   reels: {
     topChrome: TEMPLATE.statusBarHeight + TEMPLATE.headerHeight, // 143
     bottomChrome: TEMPLATE.composerHeight + TEMPLATE.homeBarHeight, // 116
-    messageTop: 214,      // no bubble above y=214 (below BUGÜN badge at ~166..200)
+    messageTop: 206,      // fills right up under BUGÜN badge (~166..200), then scrolls
     messageBottom: 944,   // no bubble below y=944 (336px clear for captions/profile)
     paddingLeft: 34,
     paddingRight: 122,    // outgoing bubbles end at x<=606: clear of right action rail (incl. bubble tail)
@@ -51,7 +51,7 @@ export const SAFE_PRESETS = {
   full: {
     topChrome: TEMPLATE.statusBarHeight + TEMPLATE.headerHeight,
     bottomChrome: TEMPLATE.composerHeight + TEMPLATE.homeBarHeight,
-    messageTop: 214,
+    messageTop: 206,
     messageBottom: 1132,
     paddingLeft: 38,
     paddingRight: 38,

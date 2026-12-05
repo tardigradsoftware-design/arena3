@@ -109,7 +109,7 @@ function App(){
             <span className="scene-time">{scene.stamp}</span><span className="scene-title">{scene.title}</span><span className="scene-arrow">↗</span>
           </button>)}
         </div>
-        <p className="safe-note">Kilitli Reels şablonu: mesajlar üst arayüzün altında (y 214+), açıklama bandının üstünde (y ≤ 944) ve sağ ikon rayının solunda (x ≤ 598) kalır.</p>
+        <p className="safe-note">Kilitli Reels şablonu: mesajlar üst arayüzün altında (y 206+, BUGÜN altına kadar kayar), açıklama bandının üstünde (y ≤ 944 sabit) ve sağ ikon rayının solunda (x ≤ 598) kalır.</p>
       </section>
 
       <section className="preview-column" aria-label="Video önizlemesi">

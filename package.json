@@ -9,10 +9,13 @@
     "render": "remotion render remotion-chat/src/entry.jsx MertAliPhoneShort out/mert-ali-gece-mesaji.mp4",
     "render:sample": "remotion render remotion-chat/src/entry.jsx MertAliSample out/ornek-arayuz.mp4",
     "render:banka": "remotion render remotion-chat/src/entry.jsx BankaSirriShort out/banka-sirri.mp4",
-    "render:santaj": "remotion render remotion-chat/src/entry.jsx SantajTersKoseShort out/santajciya-ters-kose.mp4"
+    "render:santaj": "remotion render remotion-chat/src/entry.jsx SantajTersKoseShort out/santajciya-ters-kose.mp4",
+    "preview": "vite preview --base /arena3/"
   },
   "dependencies": {
+    "@remotion/media": "^4.0.548",
     "@remotion/player": "4.0.548",
+    "@remotion/web-renderer": "^4.0.548",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.548",
@@ -20,7 +23,6 @@
   },
   "devDependencies": {
     "@remotion/cli": "4.0.548",
-    "@vitejs/plugin-react": "4.7.0",
-    "twemoji": "^14.0.2"
+    "@vitejs/plugin-react": "4.7.0"
   }
 }

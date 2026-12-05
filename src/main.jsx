@@ -7,6 +7,7 @@ import bankaStory from '../remotion-chat/src/banka-story.json';
 import maasStory from '../remotion-chat/src/maas-story.json';
 import dugunStory from '../remotion-chat/src/dugun-story.json';
 import yatirimStory from '../remotion-chat/src/yatirim-story.json';
+import {EXPORT_QUALITIES, checkMp4Support, downloadBlob, fileNameFor, getSaveMode, renderStoryMp4, saveMp4File} from './exportVideo.js';
 import './styles.css';
 
 const STORIES = {
@@ -36,6 +37,7 @@ const STORIES = {
     headline: <>100 bin lira<br/><em>atmazsan…</em></>,
     description: 'Tarık’a otel fotoğraflarıyla şantaj yapan bilinmeyen numara, hiç beklemediği bir karşı teklifle köşeye sıkışıyor.',
     out: 'out/santajciya-ters-kose.mp4',
+    readyVideo: 'videos/santajciya-ters-kose.mp4',
     sceneDefs: [[0, 'Şantaj'], ['s04', 'Karşı teklif'], ['s07', 'Benim, Seda!'], ['s10', 'Kapıcı Haydar abi']],
   },
   banka: {
@@ -43,6 +45,7 @@ const STORIES = {
     headline: <>Ben aslında<br/><em>çok zenginim.</em></>,
     description: 'Ali, Mert’e kimseye söylememesi gereken bir sır veriyor: bankalar onunla özel ilgileniyor.',
     out: 'out/banka-sirri.mp4',
+    readyVideo: 'videos/banka-sirri.mp4',
     sceneDefs: [[0, 'Sır'], ['b04', 'Nasıl yani?'], ['b07', 'Hepsi.'], ['b09', 'Gerçek ortaya çıkıyor']],
   },
 };
@@ -59,9 +62,147 @@ function Icon({name,size=20}) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 12 7-12 7z"/></svg>;
 }
 
+
+function formatMb(bytes) {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function ExportPanel({storyKey, story, readyVideo, onBeforeRender}) {
+  const [quality, setQuality] = useState('720p');
+  const [phase, setPhase] = useState('idle'); // idle | rendering | ready | error
+  const [progress, setProgress] = useState(0);
+  const [blob, setBlob] = useState(null);
+  const [message, setMessage] = useState('');
+  const [savedNote, setSavedNote] = useState('');
+  const [readyBusy, setReadyBusy] = useState(false);
+  const abortRef = useRef(null);
+  const filename = fileNameFor(storyKey);
+  const saveMode = useMemo(() => getSaveMode(), []);
+  const scale = EXPORT_QUALITIES.find(q => q.id === quality)?.scale ?? 1;
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    setPhase('idle'); setProgress(0); setBlob(null); setMessage(''); setSavedNote('');
+  }, [storyKey, quality]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  async function startRender() {
+    onBeforeRender?.();
+    setSavedNote(''); setMessage('');
+    const support = await checkMp4Support({scale});
+    if (!support.canRender) {
+      setPhase('error');
+      setMessage(support.reason);
+      return;
+    }
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setPhase('rendering'); setProgress(0);
+    try {
+      const outBlob = await renderStoryMp4({
+        storyKey, story, scale, signal: controller.signal,
+        onProgress: ({progress: p}) => setProgress(Math.max(0, Math.min(1, p || 0))),
+      });
+      setBlob(outBlob); setProgress(1); setPhase('ready');
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) {
+        setPhase('idle');
+      } else {
+        setPhase('error');
+        setMessage(err?.message || 'MP4 oluşturulamadı. 540p hızlı kaliteyi deneyebilirsin.');
+      }
+    }
+  }
+
+  async function saveCurrent(direct = false) {
+    if (!blob) return;
+    setSavedNote('');
+    const method = direct ? downloadBlob(blob, filename) : await saveMp4File(blob, filename);
+    if (method === 'picker') setSavedNote('Seçtiğin klasöre kaydedildi ✓');
+    else if (method === 'share') setSavedNote('Paylaşım menüsü açıldı ✓');
+    else if (method === 'download') setSavedNote('İndirilenler klasörüne gönderildi ✓');
+  }
+
+  async function saveReadyVideo() {
+    onBeforeRender?.();
+    setReadyBusy(true); setSavedNote(''); setMessage('');
+    try {
+      const url = `${import.meta.env.BASE_URL}${readyVideo}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Hazır MP4 indirilemedi.');
+      const readyBlob = await res.blob();
+      const method = await saveMp4File(readyBlob, filename);
+      if (method === 'picker') setSavedNote('Seçtiğin klasöre kaydedildi ✓');
+      else if (method === 'share') setSavedNote('Paylaşım menüsü açıldı ✓');
+      else if (method === 'download') setSavedNote('İndirilenler klasörüne gönderildi ✓');
+    } catch (err) {
+      setMessage(err?.message || 'Hazır MP4 kaydedilemedi.');
+    } finally {
+      setReadyBusy(false);
+    }
+  }
+
+  const hint = saveMode === 'picker'
+    ? 'Kaydet deyince klasör seçme penceresi açılır; istediğin klasörü seç.'
+    : saveMode === 'share'
+      ? 'Kaydet deyince telefon menüsü açılır: iPhone’da “Dosyalara Kaydet”, Android’de “Dosyalar / Drive” ile klasör seç.'
+      : 'Kaydet deyince MP4 telefonunun İndirilenler (Downloads) klasörüne iner.';
+
+  return <div className="export-card" aria-label="MP4 kaydet">
+    <div className="export-top">
+      <span className="export-title">MP4 olarak kaydet</span>
+      <select className="export-quality" aria-label="Video kalitesi" value={quality} disabled={phase === 'rendering'} onChange={e => setQuality(e.target.value)}>
+        {EXPORT_QUALITIES.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
+      </select>
+    </div>
+
+    {phase !== 'rendering' && phase !== 'ready' && (
+      <button type="button" className="export-primary" onClick={startRender}>
+        MP4 Oluştur
+      </button>
+    )}
+
+    {phase === 'rendering' && (
+      <div className="export-progress-wrap">
+        <div className="export-progress-info">
+          <span>MP4 hazırlanıyor… %{Math.round(progress * 100)}</span>
+          <button type="button" className="export-cancel" onClick={() => abortRef.current?.abort()}>İptal</button>
+        </div>
+        <div className="export-bar"><div style={{width: `${Math.max(2, progress * 100)}%`}} /></div>
+        <span className="export-hint">Sekmeyi açık tut; telefonda hızlı bitmesi için 540p seçebilirsin.</span>
+      </div>
+    )}
+
+    {phase === 'ready' && (
+      <div className="export-ready">
+        <div className="export-file-line"><span>✓ {filename}</span><span>{blob ? formatMb(blob.size) : ''}</span></div>
+        <button type="button" className="export-primary" onClick={() => saveCurrent(false)}>
+          {saveMode === 'picker' ? 'Klasör seçerek kaydet' : saveMode === 'share' ? 'Klasöre kaydet / Paylaş' : 'MP4’ü indir'}
+        </button>
+        <div className="export-secondary-row">
+          <button type="button" onClick={() => saveCurrent(true)}>Doğrudan indir</button>
+          <button type="button" onClick={startRender}>Yeniden oluştur</button>
+        </div>
+      </div>
+    )}
+
+    {readyVideo && phase !== 'rendering' && (
+      <button type="button" className="export-ready-btn" disabled={readyBusy} onClick={saveReadyVideo}>
+        {readyBusy ? 'Hazırlanıyor…' : 'Beklemeden hazır MP4’ü kaydet'}
+      </button>
+    )}
+
+    {phase === 'error' && <p className="export-error" role="alert">{message}</p>}
+    {phase !== 'error' && message && <p className="export-error" role="alert">{message}</p>}
+    {savedNote && <p className="export-saved">{savedNote}</p>}
+    {phase !== 'rendering' && <p className="export-hint">{hint} MP4’e güvenli alan çizgileri eklenmez.</p>}
+  </div>;
+}
+
 function App(){
   const playerRef=useRef(null);
-  const [storyKey,setStoryKey]=useState('yatirim');
+  const [storyKey,setStoryKey]=useState(()=>{const q=new URLSearchParams(window.location.search).get('story');return STORIES[q]?q:'yatirim';});
   const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);
@@ -100,7 +241,7 @@ function App(){
   function changeStory(key){
     const player=playerRef.current;
     if(player){player.pause();player.seekTo(0);}
-    setPlaying(false);setStarted(false);setFrame(0);setError('');setStoryKey(key);
+    setPlaying(false);setStarted(false);setFrame(0);setError('');setStoryKey(key);const u=new URL(window.location.href);u.searchParams.set('story',key);window.history.replaceState(null,'',u);
   }
 
   const sceneIndex=Math.max(0,scenes.findLastIndex(s=>frame>=s.frame));
@@ -148,12 +289,17 @@ function App(){
           <span className="timecode muted-time">{formatClock(VIDEO_DURATION,FPS)}</span>
           <button className="sound-control" onClick={toggleSound} aria-label={muted?'Sesi aç':'Sesi kapat'}><Icon name={muted?'mute':'volume'}/></button>
         </div>
+        <ExportPanel storyKey={storyKey} story={story} readyVideo={entry.readyVideo} onBeforeRender={()=>playerRef.current?.pause()} />
         {error&&<p className="player-error" role="alert">{error}</p>}
         <p className="preview-footnote">Kırmızı alanlar Instagram/TikTok arayüzüdür; MP4’e katman eklenmez.</p>
       </section>
     </main>
-    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 • {entry.out}</span></footer>
+    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 • {fileNameFor(storyKey)}</span></footer>
   </div>;
+}
+
+if (import.meta.env.DEV || new URLSearchParams(window.location.search).has('qa')) {
+  window.__mesajStudio = {STORIES, renderStoryMp4, checkMp4Support};
 }
 
 createRoot(document.getElementById('root')).render(<App/>);

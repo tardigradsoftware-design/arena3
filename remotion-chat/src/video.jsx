@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {Audio as MediaAudio} from '@remotion/media';
 import story from './phone-story.json';
 import {TEMPLATE, getPreset} from './template.config.js';
 
@@ -10,7 +11,7 @@ export const VIDEO_DURATION = story.durationInFrames;
 const colors = TEMPLATE.colors;
 
 // A faint original wallpaper illustration, not a screenshot of the WhatsApp product.
-const pattern = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220"><g fill="none" stroke="#9da396" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".16"><path d="M35 27l12 14-12 14-12-14zM22 41h25M148 20c-4 7-4 13 0 19 4-6 4-12 0-19zM163 66c16-8 27 9 18 20-8 8-22 4-25-5M52 99c12-9 27-7 35 5l-26 15zM110 114l12-14 10 15-12 10zM24 182c7-13 22-14 30 0M37 179v16M152 165c-9 0-17 7-17 16h32c0-9-6-16-15-16zM156 181v13M181 123l15 8-14 9-14-9zM91 184c8-6 19-2 21 6M92 198l20-8"/><circle cx="86" cy="41" r="10"/><circle cx="107" cy="62" r="3"/><circle cx="194" cy="39" r="7"/><path d="M13 136l12 9m82-67l9-7M74 163l9-10m89-54l8-9"/></g></svg>`)}`;
+const pattern = staticFile('assets/wa-pattern.png');
 
 function Glyph({name, size=24, color='currentColor', style={}}) {
   const paths = {
@@ -200,7 +201,8 @@ function SafeGuides({preset}) {
   </div>;
 }
 
-export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali',showSafeGuides=false})=>{
+export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali',showSafeGuides=false,useMediaAudio=false})=>{
+  const UniversalAudio=useMediaAudio?MediaAudio:Audio;
   const frame=useCurrentFrame();
   const messages=storyData.messages;
   const masterSrc=storyData.masterAudio||dialogueSrc;
@@ -221,7 +223,7 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
     {showSafeGuides&&<SafeGuides preset={preset}/>}
     <Composer next={next} frame={frame}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:'#f7f8f6',zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:'#202e29'}}/></div>
-    {masterSrc&&<Audio src={staticFile(masterSrc)} />}
-    {uiSounds&&!storyData.masterAudioIncludesUi&&messages.map(m=><Sequence key={`sound-${m.id}`} from={m.startFrame} durationInFrames={14}><Audio src={staticFile(m.side==='out'?'audio/soft-send.wav':'audio/soft-receive.wav')} volume={m.side==='out' ? 0.15 : 0.17}/></Sequence>)}
+    {masterSrc&&<UniversalAudio src={staticFile(masterSrc)} />}
+    {uiSounds&&!storyData.masterAudioIncludesUi&&messages.map(m=><Sequence key={`sound-${m.id}`} from={m.startFrame} durationInFrames={14}><UniversalAudio src={staticFile(m.side==='out'?'audio/soft-send.wav':'audio/soft-receive.wav')} volume={m.side==='out' ? 0.15 : 0.17}/></Sequence>)}
   </AbsoluteFill>;
 };

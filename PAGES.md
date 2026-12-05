@@ -1,0 +1,31 @@
+# Mesaj Stüdyosu — GitHub Pages & Telefondan MP4 Kaydetme
+
+Site adresi (Pages açıldıktan sonra):
+**https://tardigradsoftware-design.github.io/arena3/**
+
+## Tek seferlik kurulum (1 dakika)
+Sandbox bot token'ında `pages:write` izni olmadığı için Pages'i ilk kez GitHub arayüzünden açman gerekir:
+
+1. Repoda **Settings → Pages** sayfasına git: https://github.com/tardigradsoftware-design/arena3/settings/pages
+2. **Build and deployment → Source** altında **GitHub Actions** seç.
+3. **Actions → Deploy Mesaj Stüdyosu to GitHub Pages → Run workflow** (veya son çalıştırmada **Re-run jobs**) de.
+
+Bundan sonra `main` veya `arena/89d333db-arena3` branch'ine her push'ta site otomatik güncellenir.
+
+## Telefonda kullanım
+1. Telefonda siteyi **Chrome** (Android) veya **Safari / Chrome** (iPhone) ile aç.
+2. Üstteki menüden videoyu seç (`?story=yatirim` gibi bağlantılar doğrudan o hikâyeyi açar).
+3. **MP4 Oluştur**'a dokun:
+   - **720p · Tam**: 720×1280 tam kalite.
+   - **540p · Hızlı**: 540×960, telefonda daha hızlı üretilir.
+4. İlerleme %100 olunca **Klasöre kaydet / Paylaş** (veya **MP4'ü indir**) butonuna dokun:
+   - **Masaüstü Chrome/Edge**: Klasör seçme penceresi açılır (`showSaveFilePicker`).
+   - **iPhone**: Paylaşım menüsü açılır → **Dosyalara Kaydet** → istediğin klasörü seç.
+   - **Android**: Paylaşım menüsü (Dosyalar / Drive) destekleniyorsa menü açılır; desteklenmiyorsa MP4 doğrudan **İndirilenler (Downloads)** klasörüne kaydedilir ve **Doğrudan indir** her zaman kullanılabilir.
+5. *Banka Sırrı* ve *Şantajcıya Ters Köşe* için önceden render edilmiş MP4'ler `public/videos/` altındadır; **Beklemeden hazır MP4'ü kaydet** ile sıfır bekleme süresiyle iner.
+
+## Yerelde Pages paketini test etme
+```bash
+npm run build
+npm run preview   # http://localhost:4173/arena3/
+```

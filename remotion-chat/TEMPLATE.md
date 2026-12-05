@@ -21,3 +21,9 @@ Tasarım her videoda aynıdır: `src/template.config.js` + `src/video.jsx`. Yeni
 
 ## Sabit profil fotoğrafı
 - Yeni senaryolarda görsel üretme; `contactAvatar: "assets/default-avatar.jpg"` kullan.
+
+## Tarayıcıdan MP4 üretimi (`@remotion/web-renderer`) notları
+- `ChatVideo` props: `useMediaAudio: true` verildiğinde `<Audio>` `@remotion/media`'dan gelir (`src/exportVideo.js` otomatik geçer). CLI render'da `remotion` `<Audio>` kullanılmaya devam eder.
+- CSS `background-image` SVG olamaz; duvar kâğıdı `assets/wa-pattern.png` raster dosyasıdır.
+- Yeni emoji eklenirse `python3 remotion-chat/tools/sync_emojis.py` çalıştır (baloncuk içi `<Img>` SVG desteklenir).
+- Profil fotoğrafı üretme: `assets/default-avatar.jpg` kullan.

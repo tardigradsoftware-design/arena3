@@ -134,6 +134,7 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
     <Composer next={next} frame={frame}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:'#f7f8f6',zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:'#202e29'}}/></div>
     {dialogueSrc&&<Audio src={staticFile(dialogueSrc)} />}
+    {messages.filter(m=>m.audio).map(m=><Sequence key={`voice-${m.id}`} from={m.startFrame}><Audio src={staticFile(m.audio)} startFrom={m.audioStartFrom||0}/></Sequence>)}
     {uiSounds&&messages.map(m=><Sequence key={`sound-${m.id}`} from={m.startFrame} durationInFrames={18}><Audio src={staticFile(m.side==='out'?'audio/soft-send.wav':'audio/soft-receive.wav')} volume={m.side==='out' ? 0.29 : 0.33}/></Sequence>)}
   </AbsoluteFill>;
 };

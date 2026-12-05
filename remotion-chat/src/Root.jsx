@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { ChatVideo, FPS, VIDEO_DURATION } from './video.jsx';
+import bankaStory from './banka-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -30,6 +31,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: sampleStory, uiSounds: true, contactName: 'Ali'}}
+    />
+    <Composition
+      id="BankaSirriShort"
+      component={ChatVideo}
+      durationInFrames={bankaStory.durationInFrames}
+      fps={bankaStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: bankaStory, uiSounds: true, contactName: bankaStory.contactName}}
     />
   </>
 );

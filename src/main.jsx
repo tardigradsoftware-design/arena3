@@ -1,14 +1,18 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
-import {ChatVideo, FPS, VIDEO_DURATION} from '../remotion-chat/src/video.jsx';
+import {ChatVideo} from '../remotion-chat/src/video.jsx';
+import bankaStory from '../remotion-chat/src/banka-story.json';
 import './styles.css';
 
+const FPS = bankaStory.fps;
+const VIDEO_DURATION = bankaStory.durationInFrames;
+
 const scenes = [
-  {frame:0, stamp:'00:00', title:'Gece mesajı'},
-  {frame:185, stamp:'00:06', title:'Eski sevgili'},
-  {frame:542, stamp:'00:18', title:'Ben Mert değilim'},
-  {frame:962, stamp:'00:32', title:'Gerçek ortaya çıkıyor'},
+  {frame:0, stamp:'00:00', title:'Sır'},
+  {frame:269, stamp:'00:09', title:'Nasıl yani?'},
+  {frame:526, stamp:'00:17', title:'Hepsi.'},
+  {frame:634, stamp:'00:21', title:'Gerçek ortaya çıkıyor'},
 ];
 
 function Icon({name,size=20}) {
@@ -52,7 +56,7 @@ function App(){
     <header className="site-header">
       <div className="header-inner">
         <div className="brand"><span className="brand-mark">ms.</span><span>Mesaj Stüdyosu</span></div>
-        <span className="project-label">Mert & Ali <i/> 9:16 taslak</span>
+        <span className="project-label">Banka Sırrı <i/> 9:16 taslak</span>
         <span className="header-state"><span className="live-dot"/> Önizleme</span>
       </div>
     </header>
@@ -60,9 +64,9 @@ function App(){
     <main className="layout">
       <section className="story-column">
         <div className="eyebrow"><span/> SESLİ SOHBET VİDEOSU</div>
-        <h1>Gece üçte<br/><em>kim yazdı?</em></h1>
-        <p className="story-description">Mert’in telefonundan eski sevgilisine bir mesaj gitmiş. Ali, kimin yazdığını öğrenmeye çalışıyor.</p>
-        <div className="meta-row"><span>9:16 DİKEY</span><i/>11 MESAJ<i/>{formatClock(VIDEO_DURATION)}</div>
+        <h1>Ben aslında<br/><em>çok zenginim.</em></h1>
+        <p className="story-description">Ali, Mert’e kimseye söylememesi gereken bir sır veriyor: bankalar onunla özel ilgileniyor.</p>
+        <div className="meta-row"><span>9:16 DİKEY</span><i/>{bankaStory.messages.length} MESAJ<i/>{formatClock(VIDEO_DURATION)}</div>
         <div className="scene-list" aria-label="Sahneye atla">
           {scenes.map((scene,index)=><button key={scene.stamp} className={`scene-link ${sceneIndex===index?'active':''}`} onClick={()=>seekTo(scene.frame)}>
             <span className="scene-time">{scene.stamp}</span><span className="scene-title">{scene.title}</span><span className="scene-arrow">↗</span>
@@ -74,7 +78,7 @@ function App(){
       <section className="preview-column" aria-label="Video önizlemesi">
         <div className="preview-heading"><span>CANLI ÖNİZLEME</span><span>720 × 1280</span></div>
         <div className="player-window">
-          <Player ref={playerRef} component={ChatVideo} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
+          <Player ref={playerRef} component={ChatVideo} inputProps={{dialogueSrc: null, storyData: bankaStory, uiSounds: true, contactName: bankaStory.contactName}} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
           {!started&&<button className="poster-button" onClick={togglePlayback} aria-label="Videoyu baştan oynat"><span className="poster-play"><Icon name="play" size={20}/></span><span>Önizlemeyi oynat</span></button>}
         </div>
         <div className="player-controls">
@@ -88,7 +92,7 @@ function App(){
         <p className="preview-footnote">Hafif arayüz efektleri var; konuşmalar önde.</p>
       </section>
     </main>
-    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 RENDER ALINMADI</span></footer>
+    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 HAZIR • out/banka-sirri.mp4</span></footer>
   </div>;
 }
 

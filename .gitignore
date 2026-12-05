@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out/
+build/
+.cache/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+google_drive/
+Unselected files/
+__pycache__/
+*.pyc
+.venv/

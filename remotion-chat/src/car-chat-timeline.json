@@ -1,0 +1,101 @@
+{
+  "videoFrames": 2414,
+  "timeline": [
+    {
+      "id": "car-01-son",
+      "startFrame": 27,
+      "startSec": 0.9,
+      "duration": 2.308
+    },
+    {
+      "id": "car-02-baba",
+      "startFrame": 105,
+      "startSec": 3.5,
+      "duration": 2.04
+    },
+    {
+      "id": "car-03-son",
+      "startFrame": 174,
+      "startSec": 5.8,
+      "duration": 5.966
+    },
+    {
+      "id": "car-04-baba",
+      "startFrame": 361,
+      "startSec": 12.033333,
+      "duration": 3.44
+    },
+    {
+      "id": "car-05-son",
+      "startFrame": 472,
+      "startSec": 15.733333,
+      "duration": 6.652
+    },
+    {
+      "id": "car-06-baba",
+      "startFrame": 680,
+      "startSec": 22.666667,
+      "duration": 5.28
+    },
+    {
+      "id": "car-07-son",
+      "startFrame": 847,
+      "startSec": 28.233333,
+      "duration": 7.884
+    },
+    {
+      "id": "car-08-baba",
+      "startFrame": 1092,
+      "startSec": 36.4,
+      "duration": 2.04
+    },
+    {
+      "id": "car-09-son",
+      "startFrame": 1161,
+      "startSec": 38.7,
+      "duration": 5.084
+    },
+    {
+      "id": "car-10-baba",
+      "startFrame": 1322,
+      "startSec": 44.066667,
+      "duration": 4.2
+    },
+    {
+      "id": "car-11-son",
+      "startFrame": 1456,
+      "startSec": 48.533333,
+      "duration": 6.844
+    },
+    {
+      "id": "car-12-baba",
+      "startFrame": 1670,
+      "startSec": 55.666667,
+      "duration": 2.76
+    },
+    {
+      "id": "car-13-son",
+      "startFrame": 1761,
+      "startSec": 58.7,
+      "duration": 5.1
+    },
+    {
+      "id": "car-14-baba",
+      "startFrame": 1922,
+      "startSec": 64.066667,
+      "duration": 4.88
+    },
+    {
+      "id": "car-15-son",
+      "startFrame": 2077,
+      "startSec": 69.233333,
+      "duration": 5.324
+    },
+    {
+      "id": "car-16-baba",
+      "startFrame": 2245,
+      "startSec": 74.833333,
+      "duration": 5.12
+    }
+  ]
+}

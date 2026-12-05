@@ -1,0 +1,166 @@
+{
+  "fps": 30,
+  "durationInFrames": 2414,
+  "messages": [
+    {
+      "id": "car-01-son",
+      "startFrame": 27,
+      "startSec": 0.9,
+      "duration": 2.308,
+      "side": "out",
+      "time": "11:00",
+      "text": "Baba, sana bir iyi bir de kötü haberim var.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-02-baba",
+      "startFrame": 105,
+      "startSec": 3.5,
+      "duration": 2.04,
+      "side": "in",
+      "time": "11:00",
+      "text": "Önce iyisini söyle bakalım.",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-03-son",
+      "startFrame": 174,
+      "startSec": 5.8,
+      "duration": 5.966,
+      "side": "out",
+      "time": "11:01",
+      "text": "Senin arabanın hava yastıkları gerçekten çok sağlam çalışıyormuş, az önce test edildi onaylandı.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-04-baba",
+      "startFrame": 361,
+      "startSec": 12.033333,
+      "duration": 3.44,
+      "side": "in",
+      "time": "11:01",
+      "text": "Ne demek test edildi?! Arabaya ne yaptın?!",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-05-son",
+      "startFrame": 472,
+      "startSec": 15.733333,
+      "duration": 6.652,
+      "side": "out",
+      "time": "11:02",
+      "text": "Baba sakin ol, büyük bir şey yok. Sadece yan komşunun bahçe duvarı biraz yer değiştirdi.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-06-baba",
+      "startFrame": 680,
+      "startSec": 22.666667,
+      "duration": 5.28,
+      "side": "in",
+      "time": "11:02",
+      "text": "Duvar mı yer değiştirdi? Oğlum o duvar otuz yıldır orada duruyor!",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-07-son",
+      "startFrame": 847,
+      "startSec": 28.233333,
+      "duration": 7.884,
+      "side": "out",
+      "time": "11:03",
+      "text": "İşte artık otuz santim daha içeride duruyor baba, adamın bahçesi genişledi, sevinmesi lazım.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-08-baba",
+      "startFrame": 1092,
+      "startSec": 36.4,
+      "duration": 2.04,
+      "side": "in",
+      "time": "11:03",
+      "text": "Sen şu an neredesin?",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-09-son",
+      "startFrame": 1161,
+      "startSec": 38.7,
+      "duration": 5.084,
+      "side": "out",
+      "time": "11:04",
+      "text": "Komşuyla balkonda çay içiyoruz baba, kendisi çok anlayışlı çıktı.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-10-baba",
+      "startFrame": 1322,
+      "startSec": 44.066667,
+      "duration": 4.2,
+      "side": "in",
+      "time": "11:04",
+      "text": "Nasıl anlayışlı çıktı, adamın duvarını devirmişsin!",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-11-son",
+      "startFrame": 1456,
+      "startSec": 48.533333,
+      "duration": 6.844,
+      "side": "out",
+      "time": "11:05",
+      "text": "“Zararı babam fazlasıyla öder” dedim, hemen ikinci çayı doldurdu, bir de kurabiye getirdi.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-12-baba",
+      "startFrame": 1670,
+      "startSec": 55.666667,
+      "duration": 2.76,
+      "side": "in",
+      "time": "11:05",
+      "text": "Ben sana ne zaman öyle bir söz verdim?!",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-13-son",
+      "startFrame": 1761,
+      "startSec": 58.7,
+      "duration": 5.1,
+      "side": "out",
+      "time": "11:06",
+      "text": "Vermedin baba ama beni tanıyorsun, ben ailemizin adını asla küçük düşürmem.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-14-baba",
+      "startFrame": 1922,
+      "startSec": 64.066667,
+      "duration": 4.88,
+      "side": "in",
+      "time": "11:06",
+      "text": "Allah’ım sabır ver… Peki kötü haber neydi?",
+      "sender": "Baba"
+    },
+    {
+      "id": "car-15-son",
+      "startFrame": 2077,
+      "startSec": 69.233333,
+      "duration": 5.324,
+      "side": "out",
+      "time": "11:07",
+      "text": "Kötü haber şu ki, komşunun sıfır arabası da o duvarın hemen arkasındaymış.",
+      "sender": "Oğul"
+    },
+    {
+      "id": "car-16-baba",
+      "startFrame": 2245,
+      "startSec": 74.833333,
+      "duration": 5.12,
+      "side": "in",
+      "time": "11:07",
+      "text": "Sen o çaydan bir bardak daha iç oğlum… Bu gece eve gelme, orada kal.",
+      "sender": "Baba"
+    }
+  ]
+}

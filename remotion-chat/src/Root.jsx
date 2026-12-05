@@ -1,0 +1,35 @@
+import React from 'react';
+import { Composition } from 'remotion';
+import { ChatVideo, FPS, VIDEO_DURATION } from './video.jsx';
+
+const sampleStory = {
+  fps: FPS,
+  durationInFrames: 180,
+  messages: [
+    {id: 's01', startFrame: 12, side: 'out', time: '03:14', text: 'Oğlum, telefonumdan gece saat üçte birisi mesaj atmış!', sender: 'Mert'},
+    {id: 's02', startFrame: 72, side: 'in', time: '03:14', text: 'Kime atmış?', sender: 'Ali'},
+    {id: 's03', startFrame: 108, side: 'out', time: '03:14', text: 'Eski sevgilime... Üstelik seni özledim yazmış!', sender: 'Mert'},
+  ],
+};
+
+export const RemotionRoot = () => (
+  <>
+    <Composition
+      id="MertAliPhoneShort"
+      component={ChatVideo}
+      durationInFrames={VIDEO_DURATION}
+      fps={FPS}
+      width={720}
+      height={1280}
+    />
+    <Composition
+      id="MertAliSample"
+      component={ChatVideo}
+      durationInFrames={sampleStory.durationInFrames}
+      fps={FPS}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: sampleStory, uiSounds: true, contactName: 'Ali'}}
+    />
+  </>
+);

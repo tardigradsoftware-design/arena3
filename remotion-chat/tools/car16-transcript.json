@@ -1,0 +1,92 @@
+{
+  "public/audio/car-16-baba.mp3": {
+    "language": "tr",
+    "duration": 5.12,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 2.28,
+        "text": "Sen o çaydan bir bardak daha iç oğlum.",
+        "words": [
+          {
+            "start": 0.0,
+            "end": 0.44,
+            "word": "Sen"
+          },
+          {
+            "start": 0.44,
+            "end": 0.58,
+            "word": "o"
+          },
+          {
+            "start": 0.58,
+            "end": 0.98,
+            "word": "çaydan"
+          },
+          {
+            "start": 0.98,
+            "end": 1.18,
+            "word": "bir"
+          },
+          {
+            "start": 1.18,
+            "end": 1.64,
+            "word": "bardak"
+          },
+          {
+            "start": 1.64,
+            "end": 1.82,
+            "word": "daha"
+          },
+          {
+            "start": 1.82,
+            "end": 2.0,
+            "word": "iç"
+          },
+          {
+            "start": 2.0,
+            "end": 2.28,
+            "word": "oğlum."
+          }
+        ]
+      },
+      {
+        "start": 2.78,
+        "end": 4.74,
+        "text": "Bu gece eve gelme. Orada kal.",
+        "words": [
+          {
+            "start": 2.78,
+            "end": 3.02,
+            "word": "Bu"
+          },
+          {
+            "start": 3.02,
+            "end": 3.22,
+            "word": "gece"
+          },
+          {
+            "start": 3.22,
+            "end": 3.48,
+            "word": "eve"
+          },
+          {
+            "start": 3.48,
+            "end": 3.96,
+            "word": "gelme."
+          },
+          {
+            "start": 4.22,
+            "end": 4.56,
+            "word": "Orada"
+          },
+          {
+            "start": 4.56,
+            "end": 4.74,
+            "word": "kal."
+          }
+        ]
+      }
+    ]
+  }
+}

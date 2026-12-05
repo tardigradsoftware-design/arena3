@@ -1,0 +1,23 @@
+{
+  "name": "baba-ogul-whatsapp-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "render": "remotion render remotion-chat/src/entry.jsx MertAliPhoneShort out/mert-ali-gece-mesaji.mp4",
+    "render:sample": "remotion render remotion-chat/src/entry.jsx MertAliSample out/ornek-arayuz.mp4"
+  },
+  "dependencies": {
+    "@remotion/player": "4.0.548",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.548",
+    "vite": "5.4.21"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.548",
+    "@vitejs/plugin-react": "4.7.0"
+  }
+}

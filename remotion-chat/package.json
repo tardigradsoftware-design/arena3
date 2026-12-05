@@ -1,0 +1,21 @@
+{
+  "name": "whatsapp-chat-short",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "render": "remotion render src/entry.jsx MertAliPhoneShort out/mert-ali-gece-mesaji.mp4"
+  },
+  "dependencies": {
+    "@remotion/player": "^4.0.340",
+    "remotion": "^4.0.340",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.14",
+    "@remotion/cli": "^4.0.548"
+  }
+}

@@ -1,0 +1,31 @@
+name: Gemini Turkish dialogue TTS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: remotion-chat/tools/requirements-gemini.txt
+      - name: Install Gemini SDK
+        run: python -m pip install -r remotion-chat/tools/requirements-gemini.txt
+      - name: Generate Mert and Ali dialogue
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python remotion-chat/tools/generate_gemini_dialogue.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gemini-turkish-mert-ali-dialogue
+          path: remotion-chat/out/gemini/mert-ali-dialogue.wav
+          if-no-files-found: error
+          retention-days: 14

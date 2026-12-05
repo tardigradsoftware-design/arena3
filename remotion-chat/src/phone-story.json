@@ -1,0 +1,94 @@
+{
+  "fps": 30,
+  "durationInFrames": 1111,
+  "messages": [
+    {
+      "id": "m01",
+      "startFrame": 24,
+      "side": "out",
+      "time": "03:14",
+      "text": "Oğlum, telefonumdan gece saat üçte birisi mesaj atmış!",
+      "sender": "Mert"
+    },
+    {
+      "id": "a01",
+      "startFrame": 143,
+      "side": "in",
+      "time": "03:14",
+      "text": "Kime atmış?",
+      "sender": "Ali"
+    },
+    {
+      "id": "m02",
+      "startFrame": 185,
+      "side": "out",
+      "time": "03:14",
+      "text": "Eski sevgilime... Üstelik seni özledim yazmış!",
+      "sender": "Mert"
+    },
+    {
+      "id": "a02",
+      "startFrame": 330,
+      "side": "in",
+      "time": "03:14",
+      "text": "Lan! Telefonunu kim kullandı?",
+      "sender": "Ali"
+    },
+    {
+      "id": "m03",
+      "startFrame": 408,
+      "side": "out",
+      "time": "03:15",
+      "text": "Bilmiyorum. Ama daha kötüsü var...",
+      "sender": "Mert"
+    },
+    {
+      "id": "a03",
+      "startFrame": 518,
+      "side": "in",
+      "time": "03:15",
+      "text": "Ne var?",
+      "sender": "Ali"
+    },
+    {
+      "id": "m04",
+      "startFrame": 542,
+      "side": "out",
+      "time": "03:15",
+      "text": "Eski sevgilim cevap vermiş... Ben de seni özledim demiş.",
+      "sender": "Mert"
+    },
+    {
+      "id": "a04",
+      "startFrame": 720,
+      "side": "in",
+      "time": "03:15",
+      "text": "Eee, sonra?",
+      "sender": "Ali"
+    },
+    {
+      "id": "m05",
+      "startFrame": 765,
+      "side": "out",
+      "time": "03:16",
+      "text": "Telefon tekrar mesaj atmış: Ben Mert değilim.",
+      "sender": "Mert"
+    },
+    {
+      "id": "a05",
+      "startFrame": 913,
+      "side": "in",
+      "time": "03:16",
+      "text": "Oğlum, kim bu?!",
+      "sender": "Ali"
+    },
+    {
+      "id": "m06",
+      "startFrame": 962,
+      "side": "out",
+      "time": "03:16",
+      "text": "Annem... Eski sevgilimi hâlâ seviyormuş!",
+      "sender": "Mert"
+    }
+  ]
+}

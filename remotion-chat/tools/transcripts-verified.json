@@ -1,0 +1,878 @@
+{
+  "public/audio/new-master.wav": {
+    "language": "tr",
+    "duration": 76.366,
+    "segments": [
+      {
+        "start": 0.7,
+        "end": 4.34,
+        "text": "Mert, saat on bir oldu. Ofiste yoksun. Hayırdır?",
+        "words": [
+          {
+            "start": 0.7,
+            "end": 1.34,
+            "word": "Mert,"
+          },
+          {
+            "start": 1.52,
+            "end": 1.82,
+            "word": "saat"
+          },
+          {
+            "start": 1.82,
+            "end": 2.14,
+            "word": "on"
+          },
+          {
+            "start": 2.14,
+            "end": 2.32,
+            "word": "bir"
+          },
+          {
+            "start": 2.32,
+            "end": 2.56,
+            "word": "oldu."
+          },
+          {
+            "start": 2.86,
+            "end": 3.16,
+            "word": "Ofiste"
+          },
+          {
+            "start": 3.16,
+            "end": 3.6,
+            "word": "yoksun."
+          },
+          {
+            "start": 3.92,
+            "end": 4.34,
+            "word": "Hayırdır?"
+          }
+        ]
+      },
+      {
+        "start": 4.56,
+        "end": 8.0,
+        "text": "Patron günaydın. Çok özür dilerim. Evden çıkamıyorum şu an.",
+        "words": [
+          {
+            "start": 4.56,
+            "end": 5.02,
+            "word": "Patron"
+          },
+          {
+            "start": 5.02,
+            "end": 5.72,
+            "word": "günaydın."
+          },
+          {
+            "start": 5.92,
+            "end": 6.02,
+            "word": "Çok"
+          },
+          {
+            "start": 6.02,
+            "end": 6.34,
+            "word": "özür"
+          },
+          {
+            "start": 6.34,
+            "end": 6.7,
+            "word": "dilerim."
+          },
+          {
+            "start": 6.76,
+            "end": 7.04,
+            "word": "Evden"
+          },
+          {
+            "start": 7.04,
+            "end": 7.56,
+            "word": "çıkamıyorum"
+          },
+          {
+            "start": 7.56,
+            "end": 7.82,
+            "word": "şu"
+          },
+          {
+            "start": 7.82,
+            "end": 8.0,
+            "word": "an."
+          }
+        ]
+      },
+      {
+        "start": 8.4,
+        "end": 10.26,
+        "text": "Neden? Kapı mı kilitli kaldı?",
+        "words": [
+          {
+            "start": 8.4,
+            "end": 9.04,
+            "word": "Neden?"
+          },
+          {
+            "start": 9.36,
+            "end": 9.52,
+            "word": "Kapı"
+          },
+          {
+            "start": 9.52,
+            "end": 9.6,
+            "word": "mı"
+          },
+          {
+            "start": 9.6,
+            "end": 9.94,
+            "word": "kilitli"
+          },
+          {
+            "start": 9.94,
+            "end": 10.26,
+            "word": "kaldı?"
+          }
+        ]
+      },
+      {
+        "start": 10.98,
+        "end": 14.28,
+        "text": "Hayır, patron. Kapının önünde bir kedi oturuyor.",
+        "words": [
+          {
+            "start": 10.98,
+            "end": 11.34,
+            "word": "Hayır,"
+          },
+          {
+            "start": 11.52,
+            "end": 11.8,
+            "word": "patron."
+          },
+          {
+            "start": 12.38,
+            "end": 12.74,
+            "word": "Kapının"
+          },
+          {
+            "start": 12.74,
+            "end": 13.18,
+            "word": "önünde"
+          },
+          {
+            "start": 13.18,
+            "end": 13.38,
+            "word": "bir"
+          },
+          {
+            "start": 13.38,
+            "end": 13.7,
+            "word": "kedi"
+          },
+          {
+            "start": 13.7,
+            "end": 14.28,
+            "word": "oturuyor."
+          }
+        ]
+      },
+      {
+        "start": 15.22,
+        "end": 17.9,
+        "text": "Kedi mi? Yanından geçip gitse ne kardeşim?",
+        "words": [
+          {
+            "start": 15.22,
+            "end": 15.56,
+            "word": "Kedi"
+          },
+          {
+            "start": 15.56,
+            "end": 15.76,
+            "word": "mi?"
+          },
+          {
+            "start": 16.34,
+            "end": 16.8,
+            "word": "Yanından"
+          },
+          {
+            "start": 16.8,
+            "end": 17.18,
+            "word": "geçip"
+          },
+          {
+            "start": 17.18,
+            "end": 17.48,
+            "word": "gitse"
+          },
+          {
+            "start": 17.48,
+            "end": 17.6,
+            "word": "ne"
+          },
+          {
+            "start": 17.6,
+            "end": 17.9,
+            "word": "kardeşim?"
+          }
+        ]
+      },
+      {
+        "start": 18.74,
+        "end": 23.94,
+        "text": "Geçemiyorum. Göz göze geldik. Bana çok ciddi bakıyor, sanki apartman yöneticisi oymuş gibi.",
+        "words": [
+          {
+            "start": 18.74,
+            "end": 19.36,
+            "word": "Geçemiyorum."
+          },
+          {
+            "start": 19.5,
+            "end": 19.64,
+            "word": "Göz"
+          },
+          {
+            "start": 19.64,
+            "end": 19.86,
+            "word": "göze"
+          },
+          {
+            "start": 19.86,
+            "end": 20.3,
+            "word": "geldik."
+          },
+          {
+            "start": 20.76,
+            "end": 21.02,
+            "word": "Bana"
+          },
+          {
+            "start": 21.02,
+            "end": 21.26,
+            "word": "çok"
+          },
+          {
+            "start": 21.26,
+            "end": 21.64,
+            "word": "ciddi"
+          },
+          {
+            "start": 21.64,
+            "end": 22.08,
+            "word": "bakıyor,"
+          },
+          {
+            "start": 22.26,
+            "end": 22.46,
+            "word": "sanki"
+          },
+          {
+            "start": 22.46,
+            "end": 22.92,
+            "word": "apartman"
+          },
+          {
+            "start": 22.92,
+            "end": 23.42,
+            "word": "yöneticisi"
+          },
+          {
+            "start": 23.42,
+            "end": 23.76,
+            "word": "oymuş"
+          },
+          {
+            "start": 23.76,
+            "end": 23.94,
+            "word": "gibi."
+          }
+        ]
+      },
+      {
+        "start": 24.78,
+        "end": 29.06,
+        "text": "Mert, şaka mı yapıyorsun? Kedi yüzünden işe mi gelmiyorsun?",
+        "words": [
+          {
+            "start": 24.78,
+            "end": 25.38,
+            "word": "Mert,"
+          },
+          {
+            "start": 25.64,
+            "end": 25.94,
+            "word": "şaka"
+          },
+          {
+            "start": 25.94,
+            "end": 26.12,
+            "word": "mı"
+          },
+          {
+            "start": 26.12,
+            "end": 26.44,
+            "word": "yapıyorsun?"
+          },
+          {
+            "start": 27.2,
+            "end": 27.42,
+            "word": "Kedi"
+          },
+          {
+            "start": 27.42,
+            "end": 27.92,
+            "word": "yüzünden"
+          },
+          {
+            "start": 27.92,
+            "end": 28.36,
+            "word": "işe"
+          },
+          {
+            "start": 28.36,
+            "end": 28.44,
+            "word": "mi"
+          },
+          {
+            "start": 28.44,
+            "end": 29.06,
+            "word": "gelmiyorsun?"
+          }
+        ]
+      },
+      {
+        "start": 29.86,
+        "end": 36.56,
+        "text": "Patron, sen bu kediyi görmedin. Az önce ayakkabımın içine oturdu, sağ ayakkabımı resmen sahiplendi.",
+        "words": [
+          {
+            "start": 29.86,
+            "end": 30.62,
+            "word": "Patron,"
+          },
+          {
+            "start": 30.88,
+            "end": 31.14,
+            "word": "sen"
+          },
+          {
+            "start": 31.14,
+            "end": 31.32,
+            "word": "bu"
+          },
+          {
+            "start": 31.32,
+            "end": 31.64,
+            "word": "kediyi"
+          },
+          {
+            "start": 31.64,
+            "end": 32.2,
+            "word": "görmedin."
+          },
+          {
+            "start": 32.66,
+            "end": 32.9,
+            "word": "Az"
+          },
+          {
+            "start": 32.9,
+            "end": 33.12,
+            "word": "önce"
+          },
+          {
+            "start": 33.12,
+            "end": 33.76,
+            "word": "ayakkabımın"
+          },
+          {
+            "start": 33.76,
+            "end": 34.02,
+            "word": "içine"
+          },
+          {
+            "start": 34.02,
+            "end": 34.46,
+            "word": "oturdu,"
+          },
+          {
+            "start": 34.74,
+            "end": 35.0,
+            "word": "sağ"
+          },
+          {
+            "start": 35.0,
+            "end": 35.52,
+            "word": "ayakkabımı"
+          },
+          {
+            "start": 35.52,
+            "end": 35.9,
+            "word": "resmen"
+          },
+          {
+            "start": 35.9,
+            "end": 36.56,
+            "word": "sahiplendi."
+          }
+        ]
+      },
+      {
+        "start": 37.42,
+        "end": 39.1,
+        "text": "Başka ayakkabı giy o zaman?",
+        "words": [
+          {
+            "start": 37.42,
+            "end": 38.02,
+            "word": "Başka"
+          },
+          {
+            "start": 38.02,
+            "end": 38.54,
+            "word": "ayakkabı"
+          },
+          {
+            "start": 38.54,
+            "end": 38.72,
+            "word": "giy"
+          },
+          {
+            "start": 38.72,
+            "end": 38.82,
+            "word": "o"
+          },
+          {
+            "start": 38.82,
+            "end": 39.1,
+            "word": "zaman?"
+          }
+        ]
+      },
+      {
+        "start": 39.92,
+        "end": 44.9,
+        "text": "Diğerinin üstünde de uyuyor. Az önce biraz peynir verdim yedi ama kapıyı hala bırakmıyor.",
+        "words": [
+          {
+            "start": 39.92,
+            "end": 40.38,
+            "word": "Diğerinin"
+          },
+          {
+            "start": 40.38,
+            "end": 40.88,
+            "word": "üstünde"
+          },
+          {
+            "start": 40.88,
+            "end": 41.0,
+            "word": "de"
+          },
+          {
+            "start": 41.0,
+            "end": 41.36,
+            "word": "uyuyor."
+          },
+          {
+            "start": 41.62,
+            "end": 41.68,
+            "word": "Az"
+          },
+          {
+            "start": 41.68,
+            "end": 41.92,
+            "word": "önce"
+          },
+          {
+            "start": 41.92,
+            "end": 42.16,
+            "word": "biraz"
+          },
+          {
+            "start": 42.16,
+            "end": 42.64,
+            "word": "peynir"
+          },
+          {
+            "start": 42.64,
+            "end": 42.96,
+            "word": "verdim"
+          },
+          {
+            "start": 42.96,
+            "end": 43.28,
+            "word": "yedi"
+          },
+          {
+            "start": 43.28,
+            "end": 43.64,
+            "word": "ama"
+          },
+          {
+            "start": 43.64,
+            "end": 44.06,
+            "word": "kapıyı"
+          },
+          {
+            "start": 44.06,
+            "end": 44.3,
+            "word": "hala"
+          },
+          {
+            "start": 44.3,
+            "end": 44.9,
+            "word": "bırakmıyor."
+          }
+        ]
+      },
+      {
+        "start": 45.72,
+        "end": 47.88,
+        "text": "Peki, ne zaman geleceksin ofise?",
+        "words": [
+          {
+            "start": 45.72,
+            "end": 46.1,
+            "word": "Peki,"
+          },
+          {
+            "start": 46.48,
+            "end": 46.78,
+            "word": "ne"
+          },
+          {
+            "start": 46.78,
+            "end": 47.0,
+            "word": "zaman"
+          },
+          {
+            "start": 47.0,
+            "end": 47.52,
+            "word": "geleceksin"
+          },
+          {
+            "start": 47.52,
+            "end": 47.88,
+            "word": "ofise?"
+          }
+        ]
+      },
+      {
+        "start": 48.5,
+        "end": 55.04,
+        "text": "Kedi ne zaman kalkarsa patron. Şu an gerindi. Galiba öyle uykusuna geçiyor.",
+        "words": [
+          {
+            "start": 48.5,
+            "end": 48.9,
+            "word": "Kedi"
+          },
+          {
+            "start": 48.9,
+            "end": 49.12,
+            "word": "ne"
+          },
+          {
+            "start": 49.12,
+            "end": 49.46,
+            "word": "zaman"
+          },
+          {
+            "start": 49.46,
+            "end": 50.08,
+            "word": "kalkarsa"
+          },
+          {
+            "start": 50.08,
+            "end": 50.5,
+            "word": "patron."
+          },
+          {
+            "start": 51.3,
+            "end": 51.58,
+            "word": "Şu"
+          },
+          {
+            "start": 51.58,
+            "end": 51.8,
+            "word": "an"
+          },
+          {
+            "start": 51.8,
+            "end": 52.4,
+            "word": "gerindi."
+          },
+          {
+            "start": 53.0,
+            "end": 53.54,
+            "word": "Galiba"
+          },
+          {
+            "start": 53.54,
+            "end": 54.1,
+            "word": "öyle"
+          },
+          {
+            "start": 54.1,
+            "end": 54.58,
+            "word": "uykusuna"
+          },
+          {
+            "start": 54.58,
+            "end": 55.04,
+            "word": "geçiyor."
+          }
+        ]
+      },
+      {
+        "start": 55.8,
+        "end": 57.12,
+        "text": "Fotoğrafını at bakayım şunun.",
+        "words": [
+          {
+            "start": 55.8,
+            "end": 56.46,
+            "word": "Fotoğrafını"
+          },
+          {
+            "start": 56.46,
+            "end": 56.58,
+            "word": "at"
+          },
+          {
+            "start": 56.58,
+            "end": 56.82,
+            "word": "bakayım"
+          },
+          {
+            "start": 56.82,
+            "end": 57.12,
+            "word": "şunun."
+          }
+        ]
+      },
+      {
+        "start": 59.22,
+        "end": 60.28,
+        "text": "Attım patron.",
+        "words": [
+          {
+            "start": 59.22,
+            "end": 59.88,
+            "word": "Attım"
+          },
+          {
+            "start": 59.88,
+            "end": 60.28,
+            "word": "patron."
+          }
+        ]
+      },
+      {
+        "start": 60.86,
+        "end": 62.66,
+        "text": "Altındaki benim spor ayakkabım.",
+        "words": [
+          {
+            "start": 60.86,
+            "end": 61.46,
+            "word": "Altındaki"
+          },
+          {
+            "start": 61.46,
+            "end": 61.76,
+            "word": "benim"
+          },
+          {
+            "start": 61.76,
+            "end": 62.14,
+            "word": "spor"
+          },
+          {
+            "start": 62.14,
+            "end": 62.66,
+            "word": "ayakkabım."
+          }
+        ]
+      },
+      {
+        "start": 63.74,
+        "end": 66.26,
+        "text": "Tamam. Bu bekişle ben bile dışarı çıkamam.",
+        "words": [
+          {
+            "start": 63.74,
+            "end": 64.06,
+            "word": "Tamam."
+          },
+          {
+            "start": 64.66,
+            "end": 64.74,
+            "word": "Bu"
+          },
+          {
+            "start": 64.74,
+            "end": 65.2,
+            "word": "bekişle"
+          },
+          {
+            "start": 65.2,
+            "end": 65.4,
+            "word": "ben"
+          },
+          {
+            "start": 65.4,
+            "end": 65.6,
+            "word": "bile"
+          },
+          {
+            "start": 65.6,
+            "end": 65.9,
+            "word": "dışarı"
+          },
+          {
+            "start": 65.9,
+            "end": 66.26,
+            "word": "çıkamam."
+          }
+        ]
+      },
+      {
+        "start": 67.12,
+        "end": 67.98,
+        "text": "Bugün evden çalış.",
+        "words": [
+          {
+            "start": 67.12,
+            "end": 67.42,
+            "word": "Bugün"
+          },
+          {
+            "start": 67.42,
+            "end": 67.74,
+            "word": "evden"
+          },
+          {
+            "start": 67.74,
+            "end": 67.98,
+            "word": "çalış."
+          }
+        ]
+      },
+      {
+        "start": 68.48,
+        "end": 70.52,
+        "text": "Paşa'ya da benden bir kutu yaşmamı al.",
+        "words": [
+          {
+            "start": 68.48,
+            "end": 68.96,
+            "word": "Paşa"
+          },
+          {
+            "start": 68.96,
+            "end": 69.04,
+            "word": "'ya"
+          },
+          {
+            "start": 69.04,
+            "end": 69.14,
+            "word": "da"
+          },
+          {
+            "start": 69.14,
+            "end": 69.48,
+            "word": "benden"
+          },
+          {
+            "start": 69.48,
+            "end": 69.7,
+            "word": "bir"
+          },
+          {
+            "start": 69.7,
+            "end": 69.94,
+            "word": "kutu"
+          },
+          {
+            "start": 69.94,
+            "end": 70.42,
+            "word": "yaşmamı"
+          },
+          {
+            "start": 70.42,
+            "end": 70.52,
+            "word": "al."
+          }
+        ]
+      },
+      {
+        "start": 71.72,
+        "end": 73.14,
+        "text": "Çok sağ olun patron.",
+        "words": [
+          {
+            "start": 71.72,
+            "end": 72.38,
+            "word": "Çok"
+          },
+          {
+            "start": 72.38,
+            "end": 72.66,
+            "word": "sağ"
+          },
+          {
+            "start": 72.66,
+            "end": 72.82,
+            "word": "olun"
+          },
+          {
+            "start": 72.82,
+            "end": 73.14,
+            "word": "patron."
+          }
+        ]
+      },
+      {
+        "start": 73.58,
+        "end": 75.42,
+        "text": "Kendisi de onayladı. Şu an mırlıyor.",
+        "words": [
+          {
+            "start": 73.58,
+            "end": 73.96,
+            "word": "Kendisi"
+          },
+          {
+            "start": 73.96,
+            "end": 74.04,
+            "word": "de"
+          },
+          {
+            "start": 74.04,
+            "end": 74.48,
+            "word": "onayladı."
+          },
+          {
+            "start": 74.72,
+            "end": 74.84,
+            "word": "Şu"
+          },
+          {
+            "start": 74.84,
+            "end": 75.0,
+            "word": "an"
+          },
+          {
+            "start": 75.0,
+            "end": 75.42,
+            "word": "mırlıyor."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@
   "title": "Banka Sırrı",
   "contactName": "Ali",
   "fps": 30,
-  "durationInFrames": 785,
+  "durationInFrames": 799,
   "messages": [
     {
       "id": "b01",
@@ -13,62 +13,68 @@
       "sender": "Ali",
       "mood": "Fısıldayarak",
       "audio": "audio/banka/b01-ali.mp3",
-      "audioStartFrom": 7
+      "voiceStartSec": 1.0,
+      "voiceDurationSec": 2.999
     },
     {
       "id": "b02",
-      "startFrame": 147,
+      "startFrame": 131,
       "side": "out",
       "time": "23:47",
       "text": "Söyle lan, ne oldu?",
       "sender": "Mert",
       "mood": "Meraklı",
       "audio": "audio/banka/b02-mert.mp3",
-      "audioStartFrom": 7
+      "voiceStartSec": 4.5667,
+      "voiceDurationSec": 1.417
     },
     {
       "id": "b03",
-      "startFrame": 203,
+      "startFrame": 190,
       "side": "in",
       "time": "23:47",
       "text": "Ben aslında çok zenginim.",
       "sender": "Ali",
       "mood": "Gizemli",
       "audio": "audio/banka/b03-ali.mp3",
-      "audioStartFrom": 7
+      "voiceStartSec": 6.5333,
+      "voiceDurationSec": 1.985
     },
     {
       "id": "b04",
-      "startFrame": 269,
+      "startFrame": 263,
       "side": "out",
       "time": "23:48",
       "text": "NASIL YANİ? Ne kadar paran var?",
       "sender": "Mert",
       "mood": "Şokla",
       "audio": "audio/banka/b04-mert.mp3",
-      "audioStartFrom": 6
+      "voiceStartSec": 8.9667,
+      "voiceDurationSec": 2.362
     },
     {
       "id": "b05",
-      "startFrame": 359,
+      "startFrame": 351,
       "side": "in",
       "time": "23:48",
       "text": "Bunu açıklayamam. Ama bankalar benimle özel ilgileniyor.",
       "sender": "Ali",
       "mood": "Kendinden emin",
       "audio": "audio/banka/b05-ali.mp3",
-      "audioStartFrom": 9
+      "voiceStartSec": 11.9,
+      "voiceDurationSec": 3.757
     },
     {
       "id": "b06",
-      "startFrame": 488,
+      "startFrame": 481,
       "side": "out",
       "time": "23:48",
       "text": "Hangi bankalar?",
       "sender": "Mert",
       "mood": "Hayranlıkla",
       "audio": "audio/banka/b06-mert.mp3",
-      "audioStartFrom": 6
+      "voiceStartSec": 16.2333,
+      "voiceDurationSec": 1.05
     },
     {
       "id": "b07",
@@ -79,29 +85,34 @@
       "sender": "Ali",
       "mood": "Gururla",
       "audio": "audio/banka/b07-ali.mp3",
-      "audioStartFrom": 5
+      "voiceStartSec": 17.7333,
+      "voiceDurationSec": 0.61
     },
     {
       "id": "b08",
-      "startFrame": 556,
+      "startFrame": 559,
       "side": "out",
       "time": "23:49",
       "text": "Oğlum sen milyoner misin?",
       "sender": "Mert",
       "mood": "Şaşkın",
       "audio": "audio/banka/b08-mert.mp3",
-      "audioStartFrom": 7
+      "voiceStartSec": 18.8333,
+      "voiceDurationSec": 2.052
     },
     {
       "id": "b09",
-      "startFrame": 634,
+      "startFrame": 643,
       "side": "in",
       "time": "23:49",
       "text": "Yok... Hepsine borcum var. Sürekli arıyorlar.",
       "sender": "Ali",
       "mood": "Mahcup",
       "audio": "audio/banka/b09-ali.mp3",
-      "audioStartFrom": 7
+      "voiceStartSec": 21.6333,
+      "voiceDurationSec": 3.595
     }
-  ]
+  ],
+  "masterAudio": "audio/banka/banka-master.wav",
+  "masterAudioIncludesUi": true
 }

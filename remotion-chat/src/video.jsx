@@ -122,6 +122,7 @@ function Thread({frame,visible,typing}) {
 export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,uiSounds=true,contactName='Ali'})=>{
   const frame=useCurrentFrame();
   const messages=storyData.messages;
+  const masterSrc=storyData.masterAudio||dialogueSrc;
   const visible=messages.filter(m=>frame>=m.startFrame);
   const next=messages.find(m=>frame<m.startFrame);
   const typing=Boolean(next?.side==='in'&&next.startFrame-frame<=32);
@@ -133,8 +134,7 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
     <Thread frame={frame} visible={visible} typing={typing}/>
     <Composer next={next} frame={frame}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:'#f7f8f6',zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:'#202e29'}}/></div>
-    {dialogueSrc&&<Audio src={staticFile(dialogueSrc)} />}
-    {messages.filter(m=>m.audio).map(m=><Sequence key={`voice-${m.id}`} from={m.startFrame}><Audio src={staticFile(m.audio)} startFrom={m.audioStartFrom||0}/></Sequence>)}
-    {uiSounds&&messages.map(m=><Sequence key={`sound-${m.id}`} from={m.startFrame} durationInFrames={18}><Audio src={staticFile(m.side==='out'?'audio/soft-send.wav':'audio/soft-receive.wav')} volume={m.side==='out' ? 0.29 : 0.33}/></Sequence>)}
+    {masterSrc&&<Audio src={staticFile(masterSrc)} />}
+    {uiSounds&&!storyData.masterAudioIncludesUi&&messages.map(m=><Sequence key={`sound-${m.id}`} from={m.startFrame} durationInFrames={14}><Audio src={staticFile(m.side==='out'?'audio/soft-send.wav':'audio/soft-receive.wav')} volume={m.side==='out' ? 0.15 : 0.17}/></Sequence>)}
   </AbsoluteFill>;
 };

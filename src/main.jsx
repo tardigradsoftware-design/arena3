@@ -10,10 +10,12 @@ const VIDEO_DURATION = bankaStory.durationInFrames;
 
 const scenes = [
   {frame:0, stamp:'00:00', title:'Sır'},
-  {frame:269, stamp:'00:09', title:'Nasıl yani?'},
-  {frame:526, stamp:'00:17', title:'Hepsi.'},
-  {frame:634, stamp:'00:21', title:'Gerçek ortaya çıkıyor'},
+  {frame:263, stamp:'00:09', title:'Nasıl yani?'},
+  {frame:526, stamp:'00:18', title:'Hepsi.'},
+  {frame:643, stamp:'00:21', title:'Gerçek ortaya çıkıyor'},
 ];
+
+const BANKA_INPUT_PROPS = {dialogueSrc: null, storyData: bankaStory, uiSounds: true, contactName: bankaStory.contactName};
 
 function Icon({name,size=20}) {
   if(name==='pause') return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>;
@@ -78,7 +80,7 @@ function App(){
       <section className="preview-column" aria-label="Video önizlemesi">
         <div className="preview-heading"><span>CANLI ÖNİZLEME</span><span>720 × 1280</span></div>
         <div className="player-window">
-          <Player ref={playerRef} component={ChatVideo} inputProps={{dialogueSrc: null, storyData: bankaStory, uiSounds: true, contactName: bankaStory.contactName}} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
+          <Player ref={playerRef} component={ChatVideo} inputProps={BANKA_INPUT_PROPS} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
           {!started&&<button className="poster-button" onClick={togglePlayback} aria-label="Videoyu baştan oynat"><span className="poster-play"><Icon name="play" size={20}/></span><span>Önizlemeyi oynat</span></button>}
         </div>
         <div className="player-controls">

@@ -68,6 +68,15 @@ function CheckMarks({delivered,read}) {
   </svg>;
 }
 
+const EMOJI_RE=/([\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}][\u{FE0E}\u{FE0F}]?(?:\u200D[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}][\u{FE0E}\u{FE0F}]?)*)/gu;
+const emojiCp=t=>[...t].filter(c=>c!=='\uFE0F'&&c!=='\uFE0E').map(c=>c.codePointAt(0).toString(16)).join('-');
+function EmojiImg({token,size='1.15em',style={}}) {
+  return <Img src={staticFile(`assets/emoji/${emojiCp(token)}.svg`)} style={{width:size,height:size,verticalAlign:'-0.18em',display:'inline-block',margin:'0 1px',...style}}/>;
+}
+function renderRichText(text) {
+  return text.split(EMOJI_RE).map((part,i)=>part.length>0&&part.codePointAt(0)>0x2500&&!['◈','↗'].includes(part)?<EmojiImg key={i} token={part}/>:part);
+}
+
 function Bubble({message,frame,preset}) {
   const {fps}=useVideoConfig();
   const age=Math.max(0,frame-message.startFrame);
@@ -78,7 +87,7 @@ function Bubble({message,frame,preset}) {
   return <div style={{alignSelf:outgoing?'flex-end':'flex-start',maxWidth:`${Math.round(preset.maxBubbleRatio*100)}%`,minWidth:160,position:'relative',transform:`translateY(${Math.round((1-arrival)*18)}px) scale(${.985+.015*arrival})`,transformOrigin:outgoing?'right bottom':'left bottom',opacity,filter:'drop-shadow(0 1px 1px #353f351a)'}}>
     <div style={{position:'absolute',top:0,[outgoing?'right':'left']:-7,width:17,height:16,background:color,clipPath:outgoing?'polygon(0 0,100% 0,0 100%)':'polygon(0 0,100% 0,100% 100%)'}}/>
     <div style={{position:'relative',background:color,borderRadius:outgoing?'13px 3px 13px 13px':'3px 13px 13px 13px',padding:'12px 15px 10px',color:colors.ink}}>
-      <div style={{fontSize:preset.fontSize,lineHeight:Number((preset.lineHeightPx/preset.fontSize).toFixed(3)),fontWeight:400,letterSpacing:'-.38px',overflowWrap:'break-word'}}>{message.text}</div>
+      <div style={{fontSize:preset.fontSize,lineHeight:Number((preset.lineHeightPx/preset.fontSize).toFixed(3)),fontWeight:400,letterSpacing:'-.38px',overflowWrap:'break-word'}}>{renderRichText(message.text)}</div>
       <div style={{height:22,display:'flex',alignItems:'end',justifyContent:'flex-end',gap:5,color:'#82938b',marginTop:3,fontSize:16,fontWeight:400,lineHeight:1}}><span>{message.time}</span>{outgoing&&<CheckMarks delivered={age>=TEMPLATE.deliveredAfterFrames} read={age>=TEMPLATE.readAfterFrames}/>}</div>
     </div>
   </div>;
@@ -108,6 +117,7 @@ function Composer({next,frame}) {
 function estimateBubbleHeight(text,preset) {
   const maxUnits=preset.maxLineUnits;
   const weight=ch=>{
+    if(ch.codePointAt(0)>0xffff) return 1.35;
     if(' ilıtfj.,;:!\'’'.includes(ch)) return 0.62;
     if(ch===' ') return 0.52;
     if(ch===ch.toUpperCase()&&ch!==ch.toLowerCase()) return 1.28;
@@ -184,7 +194,7 @@ function SafeGuides({preset}) {
       <span style={{...label,fontSize:13,color:'#ffd5d5'}}>ALT AÇIKLAMA ALANI ({u.bottom}–1280) — MESAJ YOK</span>
     </div>
     <div style={{position:'absolute',left:u.rightRailX,right:0,top:u.rightRailTop,height:u.bottom-u.rightRailTop,background:'rgba(220,38,38,.28)',borderLeft:'2px dashed #ef4444',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'space-evenly'}}>
-      {['♥','💬','↗','⋯'].map(ic=><div key={ic} style={{width:46,height:46,borderRadius:'50%',background:'rgba(0,0,0,.35)',display:'grid',placeItems:'center',color:'#fff',fontSize:24}}>{ic}</div>)}
+      {['♥','💬','↗','⋯'].map(ic=><div key={ic} style={{width:46,height:46,borderRadius:'50%',background:'rgba(0,0,0,.35)',display:'grid',placeItems:'center',color:'#fff',fontSize:24}}>{ic==='💬'?<EmojiImg token={ic} size='24px' style={{margin:0,verticalAlign:0}}/>:ic}</div>)}
     </div>
     <div style={{position:'absolute',left:preset.paddingLeft,right:preset.paddingRight,top:preset.messageTop,bottom:1280-preset.messageBottom,border:'2px solid rgba(34,197,94,.85)',borderRadius:8}}/>
   </div>;

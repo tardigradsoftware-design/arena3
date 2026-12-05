@@ -6,9 +6,17 @@ import santajStory from '../remotion-chat/src/santaj-story.json';
 import bankaStory from '../remotion-chat/src/banka-story.json';
 import maasStory from '../remotion-chat/src/maas-story.json';
 import dugunStory from '../remotion-chat/src/dugun-story.json';
+import yatirimStory from '../remotion-chat/src/yatirim-story.json';
 import './styles.css';
 
 const STORIES = {
+  yatirim: {
+    data: yatirimStory,
+    headline: <>Ben artık<br/><em>yatırımcıyım!</em></>,
+    description: 'Merto 300 liralık dev sermayesiyle yatırım dünyasına giriş yapıyor; Kankiş ise portföyün gerçek getirisini sorguluyor.',
+    out: 'out/ben-artik-yatirmciyim.mp4',
+    sceneDefs: [[0, '300 lira sermaye'], ['y06', 'Deneme sürümü'], ['y13', 'Zarar tablosu'], ['y16', 'Sponsorluk']],
+  },
   dugun: {
     data: dugunStory,
     headline: <>Eski sevgilim<br/><em>evleniyormuş!</em></>,
@@ -53,7 +61,7 @@ function Icon({name,size=20}) {
 
 function App(){
   const playerRef=useRef(null);
-  const [storyKey,setStoryKey]=useState('dugun');
+  const [storyKey,setStoryKey]=useState('yatirim');
   const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);

@@ -5,6 +5,7 @@ import bankaStory from './banka-story.json';
 import santajStory from './santaj-story.json';
 import maasStory from './maas-story.json';
 import dugunStory from './dugun-story.json';
+import yatirimStory from './yatirim-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -70,6 +71,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: dugunStory, uiSounds: true, contactName: dugunStory.contactName}}
+    />
+    <Composition
+      id="YatirimciMertoShort"
+      component={ChatVideo}
+      durationInFrames={yatirimStory.durationInFrames}
+      fps={yatirimStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: yatirimStory, uiSounds: true, contactName: yatirimStory.contactName}}
     />
   </>
 );

@@ -29,3 +29,10 @@ Bundan sonra `main` veya `arena/89d333db-arena3` branch'ine her push'ta site oto
 npm run build
 npm run preview   # http://localhost:4173/arena3/
 ```
+
+## Telefona uygulama gibi yükleme (PWA Manifest)
+- `public/manifest.webmanifest` + `public/sw.js` + `public/icons/` eklidir.
+- Sağ üstteki **Uygulamayı indir** butonu:
+  - **Android / Masaüstü Chrome-Edge**: Yükleme penceresini açar (`beforeinstallprompt`).
+  - **iPhone / iPad**: Safari **Paylaş → Ana Ekrana Ekle** adımlarını gösterir.
+- Service worker yalnızca HTML kabuğunu ve hash'li JS/CSS/ikon dosyalarını önbelleğe alır; `audio/` ve `videos/` dosyaları önbelleğe alınmaz (yeni miksajlar asla eski sürümde kalmaz).

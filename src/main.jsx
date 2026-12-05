@@ -67,6 +67,57 @@ function formatMb(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+
+function InstallAppButton() {
+  const [deferred, setDeferred] = useState(null);
+  const [installed, setInstalled] = useState(() => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
+  const [showHelp, setShowHelp] = useState(false);
+
+  useEffect(() => {
+    const onPrompt = e => { e.preventDefault(); setDeferred(() => e); };
+    const onInstalled = () => { setInstalled(true); setDeferred(null); setShowHelp(false); };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  if (installed) return <span className="header-state"><span className="live-dot"/> Uygulama</span>;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  async function handleClick() {
+    if (deferred) {
+      deferred.prompt();
+      const choice = await deferred.userChoice;
+      if (choice?.outcome === 'accepted') { setDeferred(null); setShowHelp(false); return; }
+    }
+    setShowHelp(v => !v);
+  }
+
+  return <div className="install-wrap">
+    <button type="button" className="install-btn" onClick={handleClick} aria-expanded={showHelp}>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+      <span>Uygulamayı indir</span>
+    </button>
+    {showHelp && <div className="install-popover" role="dialog" aria-label="Uygulamayı yükleme">
+      {isIos ? <>
+        <strong>iPhone / iPad’e yükle</strong>
+        <ol>
+          <li>Safari’de <b>Paylaş</b> (kare içinde yukarı ok) simgesine dokun.</li>
+          <li><b>Ana Ekrana Ekle</b> seçeneğini bul.</li>
+          <li><b>Ekle</b> de; ana ekrandan uygulama gibi tam ekran açılır.</li>
+        </ol>
+      </> : <>
+        <strong>Ana ekrana / bilgisayara yükle</strong>
+        <p>Tarayıcı menüsünde (⋮) <b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b> seçeneğine dokun. Yayınlandıktan sonra burada tek dokunuşla yükleme penceresi de açılır.</p>
+      </>}
+      <button type="button" className="install-close" onClick={() => setShowHelp(false)}>Kapat</button>
+    </div>}
+  </div>;
+}
+
 function ExportPanel({storyKey, story, readyVideo, onBeforeRender}) {
   const [quality, setQuality] = useState('720p');
   const [phase, setPhase] = useState('idle'); // idle | rendering | ready | error
@@ -251,7 +302,7 @@ function App(){
       <div className="header-inner">
         <div className="brand"><span className="brand-mark">ms.</span><span>Mesaj Stüdyosu</span></div>
         <span className="project-label">{story.title} <i/> Reels şablonu</span>
-        <span className="header-state"><span className="live-dot"/> Önizleme</span>
+        <InstallAppButton/>
       </div>
     </header>
 
@@ -300,6 +351,12 @@ function App(){
 
 if (import.meta.env.DEV || new URLSearchParams(window.location.search).has('qa')) {
   window.__mesajStudio = {STORIES, renderStoryMp4, checkMp4Support};
+}
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+  });
 }
 
 createRoot(document.getElementById('root')).render(<App/>);

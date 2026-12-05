@@ -1,0 +1,19 @@
+{
+  "name": "Mesaj Stüdyosu — Sesli WhatsApp Videoları",
+  "short_name": "Mesaj Stüdyosu",
+  "description": "Sesli WhatsApp sohbet videolarını izle, telefonunda MP4 oluştur ve istediğin klasöre kaydet.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8f4",
+  "theme_color": "#168458",
+  "lang": "tr",
+  "categories": ["photo", "video", "utilities"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -42,11 +42,15 @@ function StatusBar({time,hasNotification}) {
   </div>;
 }
 
-function ChatHeader({typing,contactName='Ali'}) {
+function DefaultAvatar() {
+  return <svg viewBox="0 0 63 63" width="100%" height="100%" aria-hidden="true"><rect width="63" height="63" fill="#dfe5e7"/><path d="M31.5 31.5c6.2 0 11.2-5 11.2-11.2S37.7 9.1 31.5 9.1s-11.2 5-11.2 11.2 5 11.2 11.2 11.2zm0 5.6c-7.5 0-22.4 3.8-22.4 11.2v5.6h44.8v-5.6c0-7.4-14.9-11.2-22.4-11.2z" fill="#aebac1"/></svg>;
+}
+
+function ChatHeader({typing,contactName='Ali',avatarSrc='assets/ali-avatar.jpg'}) {
   return <div style={{height:98,background:colors.header,borderBottom:`1px solid ${colors.line}`,boxShadow:'0 2px 9px #1c33200a',display:'flex',alignItems:'center',padding:'0 34px',gap:15,zIndex:3,position:'relative'}}>
     <Glyph name="back" size={35} color="#2b3732" style={{marginRight:-8}}/>
     <div style={{width:63,height:63,borderRadius:'50%',overflow:'hidden',background:'#d2ddd8',boxShadow:'0 0 0 2px #eef3ec',flexShrink:0}}>
-      <Img src={staticFile('assets/ali-avatar.jpg')} style={{width:'100%',height:'100%',objectFit:'cover'}} />
+      {avatarSrc?<Img src={staticFile(avatarSrc)} style={{width:'100%',height:'100%',objectFit:'cover'}} />:<DefaultAvatar/>}
     </div>
     <div style={{flex:1,minWidth:0}}>
       <div style={{fontSize:28,letterSpacing:'-.7px',lineHeight:1.16,fontWeight:650,color:colors.ink}}>{contactName}</div>
@@ -103,19 +107,58 @@ function Composer({next,frame}) {
   </div>;
 }
 
+function estimateBubbleHeight(text) {
+  const maxUnits=43.5;
+  const weight=ch=>{
+    if(' ilıtfj.,;:!\'’'.includes(ch)) return 0.62;
+    if(ch===' ') return 0.52;
+    if(ch===ch.toUpperCase()&&ch!==ch.toLowerCase()) return 1.28;
+    if('mwMWğĞüÜşŞöÖçÇ'.includes(ch)) return 1.12;
+    return 1.0;
+  };
+  let lines=1,cur=0;
+  for(const word of text.split(/\s+/)){
+    const w=[...word].reduce((a,c)=>a+weight(c),0);
+    const space=cur>0?0.52:0;
+    if(cur+space+w>maxUnits&&cur>0){lines++;cur=w;}
+    else cur+=space+w;
+  }
+  return Math.round(lines*33+47);
+}
+
 function Thread({frame,visible,typing}) {
-  const display=visible.slice(-5);
+  const {fps}=useVideoConfig();
+  const maxStack=886-(typing?61:0);
+  const heights=visible.map(m=>estimateBubbleHeight(m.text));
+  let total=0,startIdx=visible.length-1;
+  for(let i=visible.length-1;i>=0&&visible.length-i<=5;i--){
+    const add=heights[i]+(total>0?12:0);
+    if(total+add>maxStack&&i<visible.length-1) break;
+    total+=add;startIdx=i;
+  }
+  startIdx=Math.max(0,startIdx);
+  const display=visible.slice(startIdx);
+  const dropped=heights.slice(0,startIdx);
+  const newest=visible.at(-1);
+  let shiftY=0;
+  if(newest&&startIdx>0&&dropped.length>0&&frame>=newest.startFrame&&frame-newest.startFrame<25){
+    const droppedSum=dropped.at(-1)+12;
+    const delta=(heights.at(-1)+12)-droppedSum;
+    const age=Math.max(0,frame-newest.startFrame);
+    const sp=spring({frame:age,fps,config:{damping:20,stiffness:210,mass:.6}});
+    shiftY=(1-sp)*delta;
+  }
   const showEncryption=visible.length<4;
   return <div style={{position:'absolute',top:143,bottom:116,left:0,right:0,overflow:'hidden',background:colors.paper,backgroundImage:`url("${pattern}")`,backgroundSize:'220px 220px'}}>
     <div style={{position:'absolute',top:23,left:0,right:0,display:'flex',flexDirection:'column',alignItems:'center',gap:17,zIndex:1,pointerEvents:'none'}}>
       <div style={{padding:'8px 18px',background:'#fffefb',color:'#64746b',fontSize:17,fontWeight:600,letterSpacing:'.02em',borderRadius:10,boxShadow:'0 1px 2px #2a362018'}}>BUGÜN</div>
       {showEncryption&&<div style={{width:500,padding:'13px 16px',borderRadius:10,background:'#fff5d9',boxShadow:'0 1px 1px #4c461716',textAlign:'center',fontSize:16,lineHeight:1.3,color:'#77704c'}}><span style={{color:'#988740',marginRight:5}}>◈</span> Bu sohbetteki mesajlar ve aramalar uçtan uca şifrelidir.</div>}
     </div>
-    <div style={{width:'100%',height:'100%',padding:'25px 38px 32px',display:'flex',flexDirection:'column',justifyContent:'flex-end',gap:12,position:'relative',zIndex:2}}>
+    <div style={{width:'100%',height:'100%',padding:'25px 38px 32px',display:'flex',flexDirection:'column',justifyContent:'flex-end',gap:12,position:'relative',zIndex:2,transform:shiftY?`translateY(${shiftY}px)`:undefined}}>
       {display.map(m=><Bubble key={m.id} message={m} frame={frame}/>)}
       {typing&&<TypingBubble frame={frame}/>}
     </div>
-    {visible.length>5&&<div style={{position:'absolute',top:0,left:0,right:0,height:31,background:'linear-gradient(#efeae2,transparent)',zIndex:3,pointerEvents:'none'}}/>}
+    {startIdx>0&&<div style={{position:'absolute',top:0,left:0,right:0,height:31,background:'linear-gradient(#efeae2,transparent)',zIndex:3,pointerEvents:'none'}}/>}
   </div>;
 }
 
@@ -128,9 +171,13 @@ export const ChatVideo=({dialogueSrc='audio/phone-master.wav',storyData=story,ui
   const typing=Boolean(next?.side==='in'&&next.startFrame-frame<=32);
   const currentTime=visible.at(-1)?.time || messages[0]?.time || '03:14';
   const recentIncoming=visible.at(-1)?.side==='in'&&frame-visible.at(-1).startFrame<60;
+  const revealMsg=[...visible].reverse().find(m=>m.revealContact);
+  const activeName=revealMsg?.revealContact?.name ?? storyData.contactName ?? contactName;
+  const defaultAvatar=storyData.contactAvatar!==undefined?storyData.contactAvatar:'assets/ali-avatar.jpg';
+  const activeAvatar=revealMsg?(revealMsg.revealContact.avatar??null):defaultAvatar;
   return <AbsoluteFill style={{background:colors.paper,fontFamily:'Arial, Helvetica, sans-serif',overflow:'hidden'}}>
     <StatusBar time={currentTime} hasNotification={recentIncoming}/>
-    <ChatHeader typing={typing} contactName={contactName}/>
+    <ChatHeader typing={typing} contactName={activeName} avatarSrc={activeAvatar}/>
     <Thread frame={frame} visible={visible} typing={typing}/>
     <Composer next={next} frame={frame}/>
     <div style={{height:26,position:'absolute',bottom:0,left:0,right:0,display:'grid',placeItems:'center',background:'#f7f8f6',zIndex:5}}><div style={{width:112,height:5,borderRadius:10,background:'#202e29'}}/></div>

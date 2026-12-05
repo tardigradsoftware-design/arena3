@@ -8,7 +8,8 @@
     "build": "vite build",
     "render": "remotion render remotion-chat/src/entry.jsx MertAliPhoneShort out/mert-ali-gece-mesaji.mp4",
     "render:sample": "remotion render remotion-chat/src/entry.jsx MertAliSample out/ornek-arayuz.mp4",
-    "render:banka": "remotion render remotion-chat/src/entry.jsx BankaSirriShort out/banka-sirri.mp4"
+    "render:banka": "remotion render remotion-chat/src/entry.jsx BankaSirriShort out/banka-sirri.mp4",
+    "render:santaj": "remotion render remotion-chat/src/entry.jsx SantajTersKoseShort out/santajciya-ters-kose.mp4"
   },
   "dependencies": {
     "@remotion/player": "4.0.548",

@@ -114,5 +114,6 @@
     }
   ],
   "masterAudio": "audio/banka/banka-master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "audioDir": "audio/banka"
 }

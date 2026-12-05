@@ -2,6 +2,7 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { ChatVideo, FPS, VIDEO_DURATION } from './video.jsx';
 import bankaStory from './banka-story.json';
+import santajStory from './santaj-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -40,6 +41,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: bankaStory, uiSounds: true, contactName: bankaStory.contactName}}
+    />
+    <Composition
+      id="SantajTersKoseShort"
+      component={ChatVideo}
+      durationInFrames={santajStory.durationInFrames}
+      fps={santajStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: santajStory, uiSounds: true, contactName: santajStory.contactName}}
     />
   </>
 );

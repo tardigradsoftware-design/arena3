@@ -2,20 +2,20 @@ import React, {useEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Player} from '@remotion/player';
 import {ChatVideo} from '../remotion-chat/src/video.jsx';
-import bankaStory from '../remotion-chat/src/banka-story.json';
+import activeStory from '../remotion-chat/src/santaj-story.json';
 import './styles.css';
 
-const FPS = bankaStory.fps;
-const VIDEO_DURATION = bankaStory.durationInFrames;
+const FPS = activeStory.fps;
+const VIDEO_DURATION = activeStory.durationInFrames;
 
 const scenes = [
-  {frame:0, stamp:'00:00', title:'Sır'},
-  {frame:263, stamp:'00:09', title:'Nasıl yani?'},
-  {frame:526, stamp:'00:18', title:'Hepsi.'},
-  {frame:643, stamp:'00:21', title:'Gerçek ortaya çıkıyor'},
+  {frame:0, stamp:'00:00', title:'Şantaj'},
+  {frame:661, stamp:'00:22', title:'Karşı teklif'},
+  {frame:1539, stamp:'00:51', title:'Benim, Seda!'},
+  {frame:2190, stamp:'01:13', title:'Kapıcı Haydar abi'},
 ];
 
-const BANKA_INPUT_PROPS = {dialogueSrc: null, storyData: bankaStory, uiSounds: true, contactName: bankaStory.contactName};
+const ACTIVE_INPUT_PROPS = {dialogueSrc: null, storyData: activeStory, uiSounds: true, contactName: activeStory.contactName};
 
 function Icon({name,size=20}) {
   if(name==='pause') return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>;
@@ -58,7 +58,7 @@ function App(){
     <header className="site-header">
       <div className="header-inner">
         <div className="brand"><span className="brand-mark">ms.</span><span>Mesaj Stüdyosu</span></div>
-        <span className="project-label">Banka Sırrı <i/> 9:16 taslak</span>
+        <span className="project-label">Şantajcıya Ters Köşe <i/> 9:16 taslak</span>
         <span className="header-state"><span className="live-dot"/> Önizleme</span>
       </div>
     </header>
@@ -66,9 +66,9 @@ function App(){
     <main className="layout">
       <section className="story-column">
         <div className="eyebrow"><span/> SESLİ SOHBET VİDEOSU</div>
-        <h1>Ben aslında<br/><em>çok zenginim.</em></h1>
-        <p className="story-description">Ali, Mert’e kimseye söylememesi gereken bir sır veriyor: bankalar onunla özel ilgileniyor.</p>
-        <div className="meta-row"><span>9:16 DİKEY</span><i/>{bankaStory.messages.length} MESAJ<i/>{formatClock(VIDEO_DURATION)}</div>
+        <h1>100 bin lira<br/><em>atmazsan…</em></h1>
+        <p className="story-description">Tarık’a otel fotoğraflarıyla şantaj yapan bilinmeyen numara, hiç beklemediği bir karşı teklifle köşeye sıkışıyor.</p>
+        <div className="meta-row"><span>9:16 DİKEY</span><i/>{activeStory.messages.length} MESAJ<i/>{formatClock(VIDEO_DURATION)}</div>
         <div className="scene-list" aria-label="Sahneye atla">
           {scenes.map((scene,index)=><button key={scene.stamp} className={`scene-link ${sceneIndex===index?'active':''}`} onClick={()=>seekTo(scene.frame)}>
             <span className="scene-time">{scene.stamp}</span><span className="scene-title">{scene.title}</span><span className="scene-arrow">↗</span>
@@ -80,7 +80,7 @@ function App(){
       <section className="preview-column" aria-label="Video önizlemesi">
         <div className="preview-heading"><span>CANLI ÖNİZLEME</span><span>720 × 1280</span></div>
         <div className="player-window">
-          <Player ref={playerRef} component={ChatVideo} inputProps={BANKA_INPUT_PROPS} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
+          <Player ref={playerRef} component={ChatVideo} inputProps={ACTIVE_INPUT_PROPS} compositionWidth={720} compositionHeight={1280} durationInFrames={VIDEO_DURATION} fps={FPS} initialFrame={0} controls={false} autoPlay={false} clickToPlay={false} acknowledgeRemotionLicense style={{width:'100%',height:'100%'}}/>
           {!started&&<button className="poster-button" onClick={togglePlayback} aria-label="Videoyu baştan oynat"><span className="poster-play"><Icon name="play" size={20}/></span><span>Önizlemeyi oynat</span></button>}
         </div>
         <div className="player-controls">
@@ -94,7 +94,7 @@ function App(){
         <p className="preview-footnote">Hafif arayüz efektleri var; konuşmalar önde.</p>
       </section>
     </main>
-    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 HAZIR • out/banka-sirri.mp4</span></footer>
+    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 HAZIR • out/santajciya-ters-kose.mp4</span></footer>
   </div>;
 }
 

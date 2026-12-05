@@ -36,3 +36,14 @@ npm run preview   # http://localhost:4173/arena3/
   - **Android / Masaüstü Chrome-Edge**: Yükleme penceresini açar (`beforeinstallprompt`).
   - **iPhone / iPad**: Safari **Paylaş → Ana Ekrana Ekle** adımlarını gösterir.
 - Service worker yalnızca HTML kabuğunu ve hash'li JS/CSS/ikon dosyalarını önbelleğe alır; `audio/` ve `videos/` dosyaları önbelleğe alınmaz (yeni miksajlar asla eski sürümde kalmaz).
+
+## Önemli: `github-pages` ortamına branch izni (404'ün sebebi)
+`build` işi başarılı olup `deploy` işi şu hatayla duruyorsa:
+`Branch "arena/89d333db-arena3" is not allowed to deploy to github-pages due to environment protection rules`
+
+GitHub varsayılan olarak yalnızca `main` branch'inin Pages yayınlamasına izin verir. Bot token'ında ortam düzenleme yetkisi olmadığı için **tek seferlik**:
+1. https://github.com/tardigradsoftware-design/arena3/settings/environments → **github-pages** ortamını aç.
+2. **Deployment branches and tags** bölümünde **Add deployment branch or tag rule** → Branch: `arena/89d333db-arena3` ekle (veya **No restriction** seç).
+3. Başarısız çalıştırmada **Re-run failed jobs** de (veya ajan "gh run rerun" ile tetikleyebilir).
+
+Alternatif: değişiklikler `main` branch'ine merge edilirse ek kural gerekmeden otomatik yayınlanır.

@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: render-videos
@@ -110,3 +111,7 @@ jobs:
           git commit -m "chore: publish server-rendered MP4s [skip pages]"
           git pull --rebase origin "${{ github.ref_name }}"
           git push origin "HEAD:${{ github.ref_name }}"
+      - name: Trigger GitHub Pages deploy with new MP4s
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-pages.yml --ref "${{ github.ref_name }}"

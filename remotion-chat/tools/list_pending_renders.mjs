@@ -40,7 +40,7 @@ for (const e of entries) {
   const dirty = sourcePaths.some(p => {
     try { return execFileSync('git', ['status', '--porcelain', '--', p], {encoding: 'utf8'}).trim().length > 0; } catch { return false; }
   });
-  if (force || videoTs === 0 || sourceTs > videoTs || dirty) {
+  if (force || videoTs === 0 || sourceTs >= videoTs || dirty) {
     include.push({key: e.key, comp: e.comp, out: e.out});
   }
 }

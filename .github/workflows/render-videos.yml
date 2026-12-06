@@ -34,6 +34,8 @@ jobs:
       has_jobs: ${{ steps.list.outputs.has_jobs }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -82,6 +84,7 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: mp4-*

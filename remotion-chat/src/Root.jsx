@@ -7,6 +7,7 @@ import maasStory from './maas-story.json';
 import dugunStory from './dugun-story.json';
 import yatirimStory from './yatirim-story.json';
 import patronStory from './patron-story.json';
+import yapayzekaStory from './yapayzeka-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -90,6 +91,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: patronStory, uiSounds: true, contactName: patronStory.contactName}}
+    />
+    <Composition
+      id="YapayZekaSevgiliShort"
+      component={ChatVideo}
+      durationInFrames={yapayzekaStory.durationInFrames}
+      fps={yapayzekaStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: yapayzekaStory, uiSounds: true, contactName: yapayzekaStory.contactName}}
     />
   </>
 );

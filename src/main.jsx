@@ -8,6 +8,7 @@ import maasStory from '../remotion-chat/src/maas-story.json';
 import dugunStory from '../remotion-chat/src/dugun-story.json';
 import yatirimStory from '../remotion-chat/src/yatirim-story.json';
 import patronStory from '../remotion-chat/src/patron-story.json';
+import yapayzekaStory from '../remotion-chat/src/yapayzeka-story.json';
 import WALLPAPERS from '../remotion-chat/src/wallpapers.json';
 import WALLPAPER_CATALOG from '../remotion-chat/src/wallpapers.catalog.json';
 import {PLATFORMS, getSkin} from '../remotion-chat/src/skins.js';
@@ -15,6 +16,13 @@ import {EXPORT_QUALITIES, checkMp4Support, downloadMp4File, fileNameFor, getBrow
 import './styles.css';
 
 const STORIES = {
+  yapayzeka: {
+    data: yapayzekaStory,
+    headline: <>Yapay zekâ sevgilimi<br/><em>benden iyi tanıyor!</em></>,
+    description: 'Merto sevgilisini analiz ettirdiğini sanıyor; Aga ise yapay zekânın aslında kimi çözdüğünü fark ediyor.',
+    out: 'out/yapay-zeka-sevgili.mp4',
+    sceneDefs: [[0, 'Yapay zekâ analizi'], ['z09', 'Mesafe koy'], ['z15', 'Daha az telefon'], ['z20', 'Kendi fotoğrafın mı?'], ['z21', 'LAN! 💀']],
+  },
   patron: {
     data: patronStory,
     headline: <>Patron beni<br/><em>işten çıkaramaz!</em></>,
@@ -548,7 +556,7 @@ function InstallAppButton() {
 
 function App(){
   const playerRef=useRef(null);
-  const [storyKey,setStoryKey]=useState(()=>{const q=new URLSearchParams(window.location.search).get('story');return STORIES[q]?q:'patron';});
+  const [storyKey,setStoryKey]=useState(()=>{const q=new URLSearchParams(window.location.search).get('story');return STORIES[q]?q:'yapayzeka';});
   const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);

@@ -79,6 +79,14 @@ function formatMb(bytes) {
 }
 
 function ExportPanel({storyKey, story, look, onBeforeRender}) {
+  const defLook = storyDefaultLook(story);
+  const isCustomLook = look.platform !== defLook.platform
+    || look.theme !== defLook.theme
+    || look.wallpaper !== defLook.wallpaper
+    || (look.wallpaperDim ?? null) !== (defLook.wallpaperDim ?? null);
+  const lookKey = `${look.platform}|${look.theme}|${look.wallpaper}|${look.wallpaperDim ?? ''}`;
+  const [renderedLookKey, setRenderedLookKey] = useState(null);
+  const [mp4Support, setMp4Support] = useState(null);
   const [quality, setQuality] = useState('540p');
   const [phase, setPhase] = useState('idle'); // idle | rendering | ready | error
   const [progress, setProgress] = useState(0);
@@ -120,6 +128,20 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
   }, [storyKey, filename]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    if (renderedLookKey !== null && renderedLookKey !== lookKey) {
+      setBlob(null); setPhase('idle'); setProgress(0); setRenderedLookKey(null);
+      purgeRenderTempFiles().then(refreshStorage);
+    }
+  }, [lookKey, renderedLookKey]);
+
+  useEffect(() => {
+    if (!isCustomLook) { setMp4Support(null); return; }
+    let alive = true;
+    checkMp4Support({scale}).then(s => { if (alive) setMp4Support(s); }).catch(() => {});
+    return () => { alive = false; };
+  }, [isCustomLook, scale, lookKey]);
 
   function runGuarded(fn) {
     return async () => {
@@ -185,6 +207,7 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
           try { await writable.close(); } catch { /* closed by muxer */ }
         }
         setPhase('idle'); setProgress(0);
+        setRenderedLookKey(lookKey);
         setSavedNote(`Seçtiğin klasöre doğrudan yazıldı ✓ (${handle.name || filename})`);
       } catch (err) {
         if (err?.name === 'AbortError' && !ctrl) setPhase('idle');
@@ -203,7 +226,7 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
         storyKey, story, look, scale, signal: ctrl.signal,
         onProgress: ({progress: p}) => setProgress(Math.max(0, Math.min(1, p || 0))),
       });
-      setBlob(outBlob); setProgress(1); setPhase('ready');
+      setBlob(outBlob); setRenderedLookKey(lookKey); setProgress(1); setPhase('ready');
     } catch (err) {
       if (err?.name === 'AbortError' || ctrl.signal.aborted) setPhase('idle');
       else { setPhase('error'); setMessage(err?.message || 'MP4 oluşturulamadı. 540p kaliteyi dene.'); }
@@ -234,79 +257,118 @@ function ExportPanel({storyKey, story, look, onBeforeRender}) {
     setSavedNote(`Geçici dosyalar temizlendi ✓${removed ? ` (${removed} dosya)` : ''}`);
   });
 
-  return <div className="export-card" aria-label="MP4 kaydet">
-    <div className="export-top">
-      <span className="export-title">MP4 kaydet · telefonu yormaz</span>
-      <span className="export-badge">720p</span>
+  const platLabel = PLATFORMS.find(p => p.id === look.platform)?.label || look.platform;
+  const wpLabel = WALLPAPERS.find(w => w.id === look.wallpaper)?.title || (look.wallpaper === 'default' ? 'Varsayılan arka plan' : look.wallpaper);
+  const dimOut = Math.round((look.wallpaperDim ?? (look.theme === 'dark' ? 0.55 : getSkin(look.platform, look.theme).defaultDim)) * 100);
+
+  const copyLookCode = runGuarded(async () => {
+    const code = `${storyKey}: ${look.platform} | ${look.theme} | ${look.wallpaper} | ${dimOut}`;
+    try {
+      await navigator.clipboard.writeText(code);
+      setSavedNote(`Ayar kodu kopyalandı ✓ Sohbete yapıştır: ${code}`);
+    } catch {
+      setSavedNote(`Şu satırı sohbete yaz: ${code}`);
+    }
+  });
+
+  const qualitySelect = (
+    <div className="export-top" style={{marginBottom: 0}}>
+      <span style={{fontSize: 10.5, color: '#53675a', fontWeight: 700}}>Kalite</span>
+      <select className="export-quality" aria-label="Video kalitesi" value={quality} disabled={phase === 'rendering'} onChange={e => setQuality(e.target.value)}>
+        {EXPORT_QUALITIES.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
+      </select>
     </div>
+  );
 
-    {readyState === 'available' && <>
-      <button type="button" className="export-primary" onClick={saveReady}>
-        {canPickFolder ? 'Klasör seçerek kaydet' : canShare ? 'Klasöre kaydet / Paylaş' : 'Hazır MP4’ü indir'}
-      </button>
-      <div className="export-file-line" style={{marginTop: 7}}>
-        <span>✓ Hazır MP4 ({formatMb(readyBlob.size)})</span>
-        <button type="button" className="export-inline-link" onClick={downloadReady}>İndirilenler’e indir</button>
-      </div>
-      <p className="export-hint">
-        {canPickFolder
-          ? 'Açılan pencereden istediğin klasörü seç; dosya doğrudan oraya yazılır.'
-          : canShare
-            ? 'Buton telefonun paylaşım menüsünü açar: iPhone’da “Dosyalara Kaydet”, Android’de “Drive” veya “Dosyalar → Kaydet” ile klasörü sen seçersin. “İndirilenler’e indir” dersen Downloads klasörüne gider.'
-            : 'Bu tarayıcı klasör menüsünü desteklemiyor; sayfayı Chrome veya Safari’de aç.'}
-      </p>
-    </>}
-    {readyState === 'loading' && <p className="export-hint">Hazır MP4 yükleniyor…</p>}
-    {(readyState === 'checking' || readyState === 'missing') && (
-      <p className="export-hint">Hazır MP4 kontrol ediliyor{readyState === 'missing' ? ': bu video için aşağıdan oluşturabilirsin' : '…'}</p>
-    )}
-
-    <details className="export-advanced">
-      <summary>Tarayıcıda yeniden MP4 oluştur (gelişmiş)</summary>
-      <div className="export-advanced-body">
-        <div className="export-top" style={{marginBottom: 8}}>
-          <span style={{fontSize: 10.5, color: '#53675a', fontWeight: 700}}>Kalite</span>
-          <select className="export-quality" aria-label="Video kalitesi" value={quality} disabled={phase === 'rendering'} onChange={e => setQuality(e.target.value)}>
-            {EXPORT_QUALITIES.map(q => <option key={q.id} value={q.id}>{q.label}</option>)}
-          </select>
-        </div>
-
-        {phase !== 'rendering' && phase !== 'ready' && <div style={{display: 'grid', gap: 7}}>
+  const renderBody = <>
+    {phase !== 'rendering' && phase !== 'ready' && <div style={{display: 'grid', gap: 7}}>
+      {(isCustomLook && mp4Support && !mp4Support.canRender) ? (
+        <>
+          <p className="export-hint" style={{margin: 0, color: '#9a3412'}}>Bu tarayıcı MP4 kodlayamıyor. Ayar kodunu kopyalayıp sohbete yapıştır; MP4’ü seçtiğin görünümle sunucuda ~1 dk’da hazırlayayım.</p>
+          <button type="button" className="export-primary" onClick={copyLookCode}>Ayar kodunu kopyala (sunucuda MP4)</button>
+        </>
+      ) : (
+        <>
           {canPickFolder && (
             <button type="button" className="export-primary" onClick={() => startRender(true)}>
-              Klasör seç ve doğrudan diske yaz
+              {isCustomLook ? 'Seçili görünümle klasöre yaz' : 'Klasör seç ve doğrudan diske yaz'}
             </button>
           )}
           <button type="button" className={canPickFolder ? 'export-ready-btn' : 'export-primary'} style={canPickFolder ? {marginTop: 0} : undefined} onClick={() => startRender(false)}>
-            Tarayıcı belleğinde oluştur
+            {isCustomLook ? 'Seçili görünümle MP4 oluştur' : 'Tarayıcı belleğinde oluştur'}
           </button>
-        </div>}
+        </>
+      )}
+    </div>}
 
-        {phase === 'rendering' && (
-          <div className="export-progress-wrap">
-            <div className="export-progress-info">
-              <span>MP4 hazırlanıyor… %{Math.round(progress * 100)}</span>
-              <button type="button" className="export-cancel" onClick={() => abortRef.current?.abort()}>İptal</button>
-            </div>
-            <div className="export-bar"><div style={{width: `${Math.max(2, progress * 100)}%`}} /></div>
-            <span className="export-hint">{canPickFolder ? 'Parçalar seçtiğin dosyaya akıyor; sekme açık kalsın.' : 'Telefonda 540p seçmek bellek kullanımını düşürür.'}</span>
-          </div>
-        )}
-
-        {phase === 'ready' && (
-          <div className="export-ready">
-            <div className="export-file-line"><span>✓ {filename}</span><span>{blob ? formatMb(blob.size) : ''}</span></div>
-            <button type="button" className="export-primary" onClick={saveRendered}>
-              {canPickFolder ? 'Klasör seçerek kaydet' : canShare ? 'Klasöre kaydet / Paylaş' : 'İndirilenler’e indir'}
-            </button>
-            {!canPickFolder && <button type="button" className="export-ready-btn" style={{marginTop: 0}} onClick={() => { downloadMp4File(blob, filename); setSavedNote('İndirilenler klasörüne gönderildi ✓'); }}>İndirilenler’e indir</button>}
-          </div>
-        )}
+    {phase === 'rendering' && (
+      <div className="export-progress-wrap">
+        <div className="export-progress-info">
+          <span>Seçili görünümle MP4 hazırlanıyor… %{Math.round(progress * 100)}</span>
+          <button type="button" className="export-cancel" onClick={() => abortRef.current?.abort()}>İptal</button>
+        </div>
+        <div className="export-bar"><div style={{width: `${Math.max(2, progress * 100)}%`}} /></div>
+        <span className="export-hint">{canPickFolder ? 'Parçalar seçtiğin dosyaya akıyor; sekme açık kalsın.' : 'Telefonda 540p seçmek bellek kullanımını düşürür.'}</span>
       </div>
-    </details>
+    )}
 
-    {phase === 'error' && message && <p className="export-error" role="alert">{message}</p>}
-    {phase !== 'error' && message && <p className="export-error" role="alert">{message}</p>}
+    {phase === 'ready' && (
+      <div className="export-ready">
+        <div className="export-file-line"><span>✓ {filename}</span><span>{blob ? formatMb(blob.size) : ''}</span></div>
+        <button type="button" className="export-primary" onClick={saveRendered}>
+          {canPickFolder ? 'Seçili görünümü klasöre kaydet' : canShare ? 'Seçili görünümü kaydet / Paylaş' : 'Seçili görünümü indir'}
+        </button>
+        {!canPickFolder && <button type="button" className="export-ready-btn" style={{marginTop: 0}} onClick={() => { downloadMp4File(blob, filename); setSavedNote('İndirilenler klasörüne gönderildi ✓'); }}>İndirilenler’e indir</button>}
+      </div>
+    )}
+  </>;
+
+  return <div className="export-card" aria-label="MP4 kaydet">
+    <div className="export-top">
+      <span className="export-title">{isCustomLook ? `Seçili görünüm: ${platLabel} · ${look.theme === 'dark' ? 'Koyu' : 'Açık'} · ${wpLabel}` : 'MP4 kaydet · telefonu yormaz'}</span>
+      <span className="export-badge">{isCustomLook ? 'Özel' : '720p'}</span>
+    </div>
+
+    {isCustomLook ? (
+      <div style={{marginTop: 8, display: 'grid', gap: 8}}>
+        {qualitySelect}
+        {renderBody}
+        <div style={{display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center'}}>
+          {(!mp4Support || mp4Support.canRender) && <button type="button" className="export-inline-link" onClick={copyLookCode}>Sunucuda ürettir (ayar kodu)</button>}
+          {readyState === 'available' && <button type="button" className="export-inline-link" onClick={saveReady}>Hazır WhatsApp MP4’ünü indir</button>}
+        </div>
+      </div>
+    ) : <>
+      {readyState === 'available' && <>
+        <button type="button" className="export-primary" onClick={saveReady}>
+          {canPickFolder ? 'Klasör seçerek kaydet' : canShare ? 'Klasöre kaydet / Paylaş' : 'Hazır MP4’ü indir'}
+        </button>
+        <div className="export-file-line" style={{marginTop: 7}}>
+          <span>✓ Hazır MP4 ({formatMb(readyBlob.size)})</span>
+          <button type="button" className="export-inline-link" onClick={downloadReady}>İndirilenler’e indir</button>
+        </div>
+        <p className="export-hint">
+          {canPickFolder
+            ? 'Açılan pencereden istediğin klasörü seç; dosya doğrudan oraya yazılır.'
+            : canShare
+              ? 'Buton telefonun paylaşım menüsünü açar: iPhone’da “Dosyalara Kaydet”, Android’de “Drive” veya “Dosyalar → Kaydet” ile klasörü sen seçersin.'
+              : 'Bu tarayıcı klasör menüsünü desteklemiyor; sayfayı Chrome veya Safari’de aç.'}
+        </p>
+      </>}
+      {readyState === 'loading' && <p className="export-hint">Hazır MP4 yükleniyor…</p>}
+      {(readyState === 'checking' || readyState === 'missing') && (
+        <p className="export-hint">Hazır MP4 kontrol ediliyor{readyState === 'missing' ? ': bu video için aşağıdan oluşturabilirsin' : '…'}</p>
+      )}
+      <details className="export-advanced">
+        <summary>Tarayıcıda yeniden MP4 oluştur (gelişmiş)</summary>
+        <div className="export-advanced-body" style={{display: 'grid', gap: 8}}>
+          {qualitySelect}
+          {renderBody}
+        </div>
+      </details>
+    </>}
+
+    {message && <p className="export-error" role="alert">{message}</p>}
     {savedNote && <p className="export-saved">{savedNote}</p>}
     <div className="export-storage-row">
       <span>Tarayıcı alanı: {storageMb === null ? '—' : `${storageMb.toFixed(1)} MB`}</span>
@@ -366,9 +428,18 @@ function LookSettings({storyKey, story, look, onChange, onReset}) {
     };
     const blob = new Blob([JSON.stringify(updated, null, 2) + '\n'], {type: 'application/json'});
     downloadMp4File(blob, `${storyKey}-story.json`);
-    setNote(`${storyKey}-story.json indirildi ✓ Bu dosyayı bana gönderirsen sunucu MP4'ü de bu görünümle ~1 dk'da yenilenir.`);
+    setNote(`${storyKey}-story.json indirildi ✓`);
   }
 
+  async function copyCode() {
+    const code = `${storyKey}: ${look.platform} | ${look.theme} | ${look.wallpaper} | ${dimPct}`;
+    try {
+      await navigator.clipboard.writeText(code);
+      setNote(`Kopyalandı ✓ Buraya yapıştır: ${code}`);
+    } catch {
+      setNote(`Şu satırı buraya yaz: ${code}`);
+    }
+  }
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -416,8 +487,9 @@ function LookSettings({storyKey, story, look, onChange, onReset}) {
     </details>
 
     <div className="look-actions">
-      <button type="button" className="look-save" onClick={downloadJson}>Varsayılan yap (JSON indir)</button>
-      <button type="button" onClick={copyLink}>Linki kopyala</button>
+      <button type="button" className="look-save" onClick={copyCode}>Ayar kodunu kopyala</button>
+      <button type="button" onClick={copyLink}>Link</button>
+      <button type="button" onClick={downloadJson}>JSON</button>
       <button type="button" onClick={onReset}>Sıfırla</button>
     </div>
     {note && <p className="look-note">{note}</p>}

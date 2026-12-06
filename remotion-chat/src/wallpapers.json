@@ -56,10 +56,80 @@
     "thumb": "assets/wallpapers/thumbs/motorcycle.jpg"
   },
   {
+    "id": "basketball",
+    "title": "Sokak Basketbolu",
+    "cat": "erkek",
+    "src": "assets/wallpapers/basketball.jpg",
+    "thumb": "assets/wallpapers/thumbs/basketball.jpg"
+  },
+  {
     "id": "ocean",
     "title": "Turkuaz Dalga",
     "cat": "manzara",
     "src": "assets/wallpapers/ocean.jpg",
     "thumb": "assets/wallpapers/thumbs/ocean.jpg"
+  },
+  {
+    "id": "aurora",
+    "title": "Kuzey Işıkları",
+    "cat": "manzara",
+    "src": "assets/wallpapers/aurora.jpg",
+    "thumb": "assets/wallpapers/thumbs/aurora.jpg"
+  },
+  {
+    "id": "rose-soft",
+    "title": "Pudra Şakayık",
+    "cat": "kadin",
+    "src": "assets/wallpapers/rose-soft.jpg",
+    "thumb": "assets/wallpapers/thumbs/rose-soft.jpg"
+  },
+  {
+    "id": "lavender",
+    "title": "Lavanta Bahçesi",
+    "cat": "kadin",
+    "src": "assets/wallpapers/lavender.jpg",
+    "thumb": "assets/wallpapers/thumbs/lavender.jpg"
+  },
+  {
+    "id": "cafe",
+    "title": "Kahve & Kitap",
+    "cat": "kadin",
+    "src": "assets/wallpapers/cafe.jpg",
+    "thumb": "assets/wallpapers/thumbs/cafe.jpg"
+  },
+  {
+    "id": "cyberpunk",
+    "title": "Cyberpunk Sokak",
+    "cat": "erkek",
+    "src": "assets/wallpapers/cyberpunk.jpg",
+    "thumb": "assets/wallpapers/thumbs/cyberpunk.jpg"
+  },
+  {
+    "id": "waterfall",
+    "title": "Tropikal Şelale",
+    "cat": "manzara",
+    "src": "assets/wallpapers/waterfall.jpg",
+    "thumb": "assets/wallpapers/thumbs/waterfall.jpg"
+  },
+  {
+    "id": "boxing",
+    "title": "Boks Salonu",
+    "cat": "erkek",
+    "src": "assets/wallpapers/boxing.jpg",
+    "thumb": "assets/wallpapers/thumbs/boxing.jpg"
+  },
+  {
+    "id": "formula",
+    "title": "Yarış Pisti",
+    "cat": "erkek",
+    "src": "assets/wallpapers/formula.jpg",
+    "thumb": "assets/wallpapers/thumbs/formula.jpg"
+  },
+  {
+    "id": "desert",
+    "title": "Çöl Kumulları",
+    "cat": "manzara",
+    "src": "assets/wallpapers/desert.jpg",
+    "thumb": "assets/wallpapers/thumbs/desert.jpg"
   }
 ]

@@ -149,5 +149,6 @@
     }
   ],
   "masterAudio": "audio/santaj/master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "outFile": "santajciya-ters-kose.mp4"
 }

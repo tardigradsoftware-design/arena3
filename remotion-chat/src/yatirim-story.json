@@ -208,5 +208,6 @@
     }
   ],
   "masterAudio": "audio/yatirim/master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "outFile": "kanka-yatirimciyim.mp4"
 }

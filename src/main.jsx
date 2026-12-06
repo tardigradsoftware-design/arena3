@@ -78,7 +78,7 @@ function ExportPanel({storyKey, story, onBeforeRender}) {
   const [readyBlob, setReadyBlob] = useState(null);
   const [storageMb, setStorageMb] = useState(null);
   const abortRef = useRef(null);
-  const filename = fileNameFor(storyKey);
+  const filename = fileNameFor(storyKey, story);
   const canPickFolder = useMemo(() => supportsFolderPicker(), []);
   const canShare = useMemo(() => supportsNativeShare(), []);
   const scale = EXPORT_QUALITIES.find(q => q.id === quality)?.scale ?? 0.75;
@@ -448,7 +448,7 @@ function App(){
         <p className="preview-footnote">Kırmızı alanlar Instagram/TikTok arayüzüdür; MP4’e katman eklenmez.</p>
       </section>
     </main>
-    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 • {fileNameFor(storyKey)}</span></footer>
+    <footer className="site-footer"><span>MESAJ STÜDYOSU</span><span>MP4 • {fileNameFor(storyKey, story)}</span></footer>
   </div>;
 }
 

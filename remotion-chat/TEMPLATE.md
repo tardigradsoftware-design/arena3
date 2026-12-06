@@ -27,3 +27,10 @@ Tasarım her videoda aynıdır: `src/template.config.js` + `src/video.jsx`. Yeni
 - CSS `background-image` SVG olamaz; duvar kâğıdı `assets/wa-pattern.png` raster dosyasıdır.
 - Yeni emoji eklenirse `python3 remotion-chat/tools/sync_emojis.py` çalıştır (baloncuk içi `<Img>` SVG desteklenir).
 - Profil fotoğrafı üretme: `assets/default-avatar.jpg` kullan.
+
+## Otomatik MP4 üretimi (sıfır manuel iş)
+- Her senaryo JSON'unda `"outFile": "dosya-adi.mp4"` alanı bulunur (`story.template.json`).
+- `remotion-chat/src/*-story.json`, `Root.jsx` veya `public/audio/*/master.wav` değiştiğinde `render-videos.yml` otomatik çalışır:
+  1. `discover` (`tools/list_pending_renders.mjs`): `Root.jsx`'i okur, yalnızca MP4'ü eksik veya ses/senaryosu MP4'ten yeni olan hikâyeleri seçer.
+  2. `render`: GitHub sunucusunda paralel H.264 MP4 üretir (~1 dk, public repoda ücretsiz).
+  3. `publish`: `public/videos/` klasörüne commit'ler ve `deploy-pages.yml`'i otomatik tetikler.

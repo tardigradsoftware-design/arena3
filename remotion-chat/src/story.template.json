@@ -32,5 +32,6 @@
       "sender": "Tarık",
       "audio": "audio/ornek/m02.mp3"
     }
-  ]
+  ],
+  "outFile": "yeni-hikaye.mp4"
 }

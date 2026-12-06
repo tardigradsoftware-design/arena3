@@ -205,5 +205,6 @@
     }
   ],
   "masterAudio": "audio/dugun/master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "outFile": "eski-sevgilim-evleniyormus.mp4"
 }

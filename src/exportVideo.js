@@ -6,7 +6,8 @@ export const EXPORT_QUALITIES = [
   {id: '540p', label: '540p · Hızlı', scale: 0.75},
 ];
 
-export function fileNameFor(storyKey) {
+export function fileNameFor(storyKey, story = null) {
+  if (story?.outFile) return story.outFile;
   const names = {
     yatirim: 'kanka-yatirimciyim.mp4',
     dugun: 'eski-sevgilim-evleniyormus.mp4',

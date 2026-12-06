@@ -205,5 +205,6 @@
     }
   ],
   "masterAudio": "audio/maas/master.wav",
-  "masterAudioIncludesUi": true
+  "masterAudioIncludesUi": true,
+  "outFile": "maas-ve-birikim.mp4"
 }

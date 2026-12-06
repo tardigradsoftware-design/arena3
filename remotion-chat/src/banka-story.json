@@ -116,5 +116,6 @@
   ],
   "masterAudio": "audio/banka/banka-master.wav",
   "masterAudioIncludesUi": true,
-  "audioDir": "audio/banka"
+  "audioDir": "audio/banka",
+  "outFile": "banka-sirri.mp4"
 }

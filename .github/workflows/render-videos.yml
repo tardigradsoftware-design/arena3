@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Re-render even if MP4 already exists"
+        description: "Re-render all stories even if up to date"
         required: false
         default: false
         type: boolean
@@ -13,7 +13,10 @@ on:
       - main
       - arena/89d333db-arena3
     paths:
-      - .github/workflows/render-videos.yml
+      - "remotion-chat/src/*-story.json"
+      - "remotion-chat/src/Root.jsx"
+      - "public/audio/*/master.wav"
+      - ".github/workflows/render-videos.yml"
 
 permissions:
   contents: write
@@ -24,28 +27,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+      has_jobs: ${{ steps.list.outputs.has_jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: list
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            node remotion-chat/tools/list_pending_renders.mjs --force
+          else
+            node remotion-chat/tools/list_pending_renders.mjs
+          fi
+
   render:
+    needs: discover
+    if: needs.discover.outputs.has_jobs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - key: yatirim
-            comp: YatirimciMertoShort
-            out: kanka-yatirimciyim.mp4
-          - key: dugun
-            comp: EskiSevgiliDugunShort
-            out: eski-sevgilim-evleniyormus.mp4
-          - key: maas
-            comp: MaasParaBiriktirmeShort
-            out: maas-ve-birikim.mp4
-          - key: banka
-            comp: BankaSirriShort
-            out: banka-sirri.mp4
-          - key: santaj
-            comp: SantajTersKoseShort
-            out: santajciya-ters-kose.mp4
+      max-parallel: 5
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,33 +61,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Skip if MP4 already published
-        id: check
-        run: |
-          if [ "${{ github.event.inputs.force }}" = "true" ] || [ ! -s "public/videos/${{ matrix.out }}" ]; then
-            echo "needed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "needed=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Ensure Remotion browser
-        if: steps.check.outputs.needed == 'true'
-        run: npx remotion browser ensure
+      - run: npx remotion browser ensure
       - name: Render MP4 on server
-        if: steps.check.outputs.needed == 'true'
         run: |
           mkdir -p rendered
           npx remotion render remotion-chat/src/entry.jsx "${{ matrix.comp }}" "rendered/${{ matrix.out }}" \
             --codec=h264 --crf=20 --concurrency=4 --gl=swangle --log=info
       - uses: actions/upload-artifact@v4
-        if: steps.check.outputs.needed == 'true'
         with:
           name: mp4-${{ matrix.key }}
           path: rendered/${{ matrix.out }}
           retention-days: 14
 
   publish:
-    needs: render
-    if: always()
+    needs: [discover, render]
+    if: needs.discover.outputs.has_jobs == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -96,7 +92,7 @@ jobs:
           shopt -s nullglob
           files=(/tmp/mp4s/*.mp4)
           if [ ${#files[@]} -eq 0 ]; then
-            echo "No newly rendered MP4s."
+            echo "No rendered MP4s."
             exit 0
           fi
           mkdir -p public/videos
@@ -106,11 +102,11 @@ jobs:
           git add public/videos/*.mp4
           if git diff --cached --quiet; then
             echo "MP4s unchanged."
-            exit 0
+          else
+            git commit -m "chore: auto-publish server-rendered MP4s"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
           fi
-          git commit -m "chore: publish server-rendered MP4s [skip pages]"
-          git pull --rebase origin "${{ github.ref_name }}"
-          git push origin "HEAD:${{ github.ref_name }}"
       - name: Trigger GitHub Pages deploy with new MP4s
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

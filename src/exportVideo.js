@@ -70,7 +70,7 @@ export async function checkMp4Support({scale = 1} = {}) {
   }
 }
 
-export async function renderStoryMp4({storyKey, story, scale = 1, signal = null, frameRange = null, outputWritable = null, onProgress}) {
+export async function renderStoryMp4({storyKey, story, look = null, scale = 1, signal = null, frameRange = null, outputWritable = null, onProgress}) {
   const result = await renderMediaOnWeb({
     composition: {
       id: `mesaj-${storyKey}`,
@@ -87,6 +87,7 @@ export async function renderStoryMp4({storyKey, story, scale = 1, signal = null,
       contactName: story.contactName,
       showSafeGuides: false,
       useMediaAudio: true,
+      ...(look || {}),
     },
     container: 'mp4',
     scale,

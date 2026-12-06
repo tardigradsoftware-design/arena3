@@ -1,12 +1,12 @@
 # Mesaj Stüdyosu — GitHub Pages & Telefondan MP4 Kaydetme
 
 Site adresi (Pages açıldıktan sonra):
-**https://tardigradsoftware-design.github.io/arena3/**
+**https://trd-shn.github.io/arena3/**
 
 ## Tek seferlik kurulum (1 dakika)
 Sandbox bot token'ında `pages:write` izni olmadığı için Pages'i ilk kez GitHub arayüzünden açman gerekir:
 
-1. Repoda **Settings → Pages** sayfasına git: https://github.com/tardigradsoftware-design/arena3/settings/pages
+1. Repoda **Settings → Pages** sayfasına git: https://github.com/trd-shn/arena3/settings/pages
 2. **Build and deployment → Source** altında **GitHub Actions** seç.
 3. **Actions → Deploy Mesaj Stüdyosu to GitHub Pages → Run workflow** (veya son çalıştırmada **Re-run jobs**) de.
 
@@ -42,7 +42,7 @@ npm run preview   # http://localhost:4173/arena3/
 `Branch "arena/89d333db-arena3" is not allowed to deploy to github-pages due to environment protection rules`
 
 GitHub varsayılan olarak yalnızca `main` branch'inin Pages yayınlamasına izin verir. Bot token'ında ortam düzenleme yetkisi olmadığı için **tek seferlik**:
-1. https://github.com/tardigradsoftware-design/arena3/settings/environments → **github-pages** ortamını aç.
+1. https://github.com/trd-shn/arena3/settings/environments → **github-pages** ortamını aç.
 2. **Deployment branches and tags** bölümünde **Add deployment branch or tag rule** → Branch: `arena/89d333db-arena3` ekle (veya **No restriction** seç).
 3. Başarısız çalıştırmada **Re-run failed jobs** de (veya ajan "gh run rerun" ile tetikleyebilir).
 

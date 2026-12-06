@@ -8,6 +8,9 @@ import maasStory from '../remotion-chat/src/maas-story.json';
 import dugunStory from '../remotion-chat/src/dugun-story.json';
 import yatirimStory from '../remotion-chat/src/yatirim-story.json';
 import patronStory from '../remotion-chat/src/patron-story.json';
+import WALLPAPERS from '../remotion-chat/src/wallpapers.json';
+import WALLPAPER_CATALOG from '../remotion-chat/src/wallpapers.catalog.json';
+import {PLATFORMS, getSkin} from '../remotion-chat/src/skins.js';
 import {EXPORT_QUALITIES, checkMp4Support, downloadMp4File, fileNameFor, getBrowserStorageMb, purgeRenderTempFiles, renderStoryMp4, shareMp4File, toFileSystemWritable, supportsFolderPicker, supportsNativeShare} from './exportVideo.js';
 import './styles.css';
 
@@ -75,7 +78,7 @@ function formatMb(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function ExportPanel({storyKey, story, onBeforeRender}) {
+function ExportPanel({storyKey, story, look, onBeforeRender}) {
   const [quality, setQuality] = useState('540p');
   const [phase, setPhase] = useState('idle'); // idle | rendering | ready | error
   const [progress, setProgress] = useState(0);
@@ -175,7 +178,7 @@ function ExportPanel({storyKey, story, onBeforeRender}) {
         const writable = await handle.createWritable();
         try {
           await renderStoryMp4({
-            storyKey, story, scale, signal: ctrl.signal, outputWritable: toFileSystemWritable(writable),
+            storyKey, story, look, scale, signal: ctrl.signal, outputWritable: toFileSystemWritable(writable),
             onProgress: ({progress: p}) => setProgress(Math.max(0, Math.min(1, p || 0))),
           });
         } finally {
@@ -197,7 +200,7 @@ function ExportPanel({storyKey, story, onBeforeRender}) {
     setPhase('rendering'); setProgress(0);
     try {
       const outBlob = await renderStoryMp4({
-        storyKey, story, scale, signal: ctrl.signal,
+        storyKey, story, look, scale, signal: ctrl.signal,
         onProgress: ({progress: p}) => setProgress(Math.max(0, Math.min(1, p || 0))),
       });
       setBlob(outBlob); setProgress(1); setPhase('ready');
@@ -312,6 +315,115 @@ function ExportPanel({storyKey, story, onBeforeRender}) {
   </div>;
 }
 
+
+const WP_CATS = [
+  ['all', 'Tümü'], ['erkek', 'Erkek'], ['manzara', 'Manzara'], ['kadin', 'Kadın'], ['uzay', 'Uzay'], ['genel', 'Genel'],
+];
+
+function storyDefaultLook(story) {
+  return {
+    platform: story.platform || 'whatsapp',
+    theme: story.theme || 'light',
+    wallpaper: story.wallpaper || 'default',
+    wallpaperDim: typeof story.wallpaperDim === 'number' ? story.wallpaperDim : null,
+  };
+}
+
+function readStoredLooks() {
+  try { return JSON.parse(localStorage.getItem('mesaj-looks') || '{}'); } catch { return {}; }
+}
+
+function readUrlLook(storyKey, story) {
+  const p = new URLSearchParams(window.location.search);
+  if ((p.get('story') || storyKey) !== storyKey) return null;
+  if (!p.has('platform') && !p.has('theme') && !p.has('wp')) return null;
+  const def = storyDefaultLook(story);
+  const dim = p.has('dim') ? Number(p.get('dim')) : NaN;
+  return {
+    platform: PLATFORMS.some(x => x.id === p.get('platform')) ? p.get('platform') : def.platform,
+    theme: p.get('theme') === 'dark' ? 'dark' : (p.get('theme') === 'light' ? 'light' : def.theme),
+    wallpaper: p.get('wp') || def.wallpaper,
+    wallpaperDim: Number.isFinite(dim) ? Math.max(0, Math.min(80, dim)) / 100 : def.wallpaperDim,
+  };
+}
+
+function LookSettings({storyKey, story, look, onChange, onReset}) {
+  const [cat, setCat] = useState('all');
+  const [note, setNote] = useState('');
+  const skin = getSkin(look.platform, look.theme);
+  const shown = WALLPAPERS.filter(w => cat === 'all' || w.cat === cat);
+  const dimPct = Math.round((look.wallpaperDim ?? (look.theme === 'dark' ? 0.55 : skin.defaultDim)) * 100);
+
+  useEffect(() => setNote(''), [storyKey]);
+
+  function downloadJson() {
+    const updated = {
+      ...story,
+      platform: look.platform,
+      theme: look.theme,
+      wallpaper: look.wallpaper,
+      wallpaperDim: Number((dimPct / 100).toFixed(2)),
+    };
+    const blob = new Blob([JSON.stringify(updated, null, 2) + '\n'], {type: 'application/json'});
+    downloadMp4File(blob, `${storyKey}-story.json`);
+    setNote(`${storyKey}-story.json indirildi ✓ Bu dosyayı bana gönderirsen sunucu MP4'ü de bu görünümle ~1 dk'da yenilenir.`);
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setNote('Bu görünümün bağlantısı kopyalandı ✓');
+    } catch {
+      setNote('Bağlantı adres çubuğunda hazır.');
+    }
+  }
+
+  return <div className="look-card" aria-label="Görünüm ayarları">
+    <div className="look-row">
+      <div className="look-seg" role="group" aria-label="Uygulama arayüzü">
+        {PLATFORMS.map(p => (
+          <button key={p.id} type="button" className={look.platform === p.id ? 'active' : ''} onClick={() => onChange({...look, platform: p.id})}>{p.label}</button>
+        ))}
+      </div>
+      <div className="look-seg look-seg-sm" role="group" aria-label="Tema">
+        <button type="button" className={look.theme === 'light' ? 'active' : ''} onClick={() => onChange({...look, theme: 'light'})}>Açık</button>
+        <button type="button" className={look.theme === 'dark' ? 'active' : ''} onClick={() => onChange({...look, theme: 'dark'})}>Koyu</button>
+      </div>
+    </div>
+
+    <details className="look-details">
+      <summary>Arka plan seç <span>({WALLPAPERS.length}/{WALLPAPER_CATALOG.length} AI)</span></summary>
+      <div className="look-cats">
+        {WP_CATS.map(([id, label]) => <button key={id} type="button" className={cat === id ? 'active' : ''} onClick={() => setCat(id)}>{label}</button>)}
+      </div>
+      <div className="wp-grid">
+        <button type="button" className={`wp-tile ${look.wallpaper === 'default' ? 'active' : ''}`} onClick={() => onChange({...look, wallpaper: 'default'})}>
+          <span className="wp-default" style={{background: skin.paper, backgroundImage: skin.defaultWallpaper ? `url(${import.meta.env.BASE_URL}${skin.defaultWallpaper})` : 'none', backgroundSize: '54px 54px', color: skin.nameInk}}>Varsayılan</span>
+        </button>
+        {shown.map(w => (
+          <button key={w.id} type="button" className={`wp-tile ${look.wallpaper === w.id ? 'active' : ''}`} title={w.title} onClick={() => onChange({...look, wallpaper: w.id})}>
+            <img src={`${import.meta.env.BASE_URL}${w.thumb}`} alt={w.title} loading="lazy" width="108" height="192"/>
+            <span>{w.title}</span>
+          </button>
+        ))}
+      </div>
+      {look.wallpaper !== 'default' && (
+        <label className="look-dim">
+          <span>Okunabilirlik perdesi: %{dimPct}</span>
+          <input type="range" min="0" max="80" value={dimPct} onChange={e => onChange({...look, wallpaperDim: Number(e.target.value) / 100})}/>
+        </label>
+      )}
+    </details>
+
+    <div className="look-actions">
+      <button type="button" className="look-save" onClick={downloadJson}>Varsayılan yap (JSON indir)</button>
+      <button type="button" onClick={copyLink}>Linki kopyala</button>
+      <button type="button" onClick={onReset}>Sıfırla</button>
+    </div>
+    {note && <p className="look-note">{note}</p>}
+  </div>;
+}
+
 function InstallAppButton() {
   const [deferred, setDeferred] = useState(null);
   const [installed, setInstalled] = useState(() => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true);
@@ -371,6 +483,8 @@ function App(){
   const [started,setStarted]=useState(false);
   const [muted,setMuted]=useState(false);
   const [error,setError]=useState('');
+  const [sessionLooks,setSessionLooks]=useState({});
+  const [storedLooks,setStoredLooks]=useState(readStoredLooks);
 
   const entry=STORIES[storyKey];
   const story=entry.data;
@@ -380,7 +494,29 @@ function App(){
     const f=typeof ref==='number'?ref:(story.messages.find(m=>m.id===ref)?.startFrame??0);
     return {frame:f,stamp:formatClock(f,FPS),title};
   }),[entry,story,FPS]);
-  const inputProps=useMemo(()=>({dialogueSrc:null,storyData:story,uiSounds:true,contactName:story.contactName,showSafeGuides:showGuides}),[story,showGuides]);
+  const look=sessionLooks[storyKey]||readUrlLook(storyKey,story)||storedLooks[storyKey]||storyDefaultLook(story);
+  const inputProps=useMemo(()=>({dialogueSrc:null,storyData:story,uiSounds:true,contactName:story.contactName,showSafeGuides:showGuides,...look}),[story,showGuides,look]);
+
+  function syncLookUrl(key,next){
+    const u=new URL(window.location.href);
+    u.searchParams.set('story',key);
+    u.searchParams.set('platform',next.platform);
+    u.searchParams.set('theme',next.theme);
+    u.searchParams.set('wp',next.wallpaper);
+    if(next.wallpaperDim!=null) u.searchParams.set('dim',String(Math.round(next.wallpaperDim*100))); else u.searchParams.delete('dim');
+    window.history.replaceState(null,'',u);
+  }
+  function updateLook(next){
+    setSessionLooks(m=>({...m,[storyKey]:next}));
+    setStoredLooks(m=>{const n={...m,[storyKey]:next};try{localStorage.setItem('mesaj-looks',JSON.stringify(n));}catch{}return n;});
+    syncLookUrl(storyKey,next);
+  }
+  function resetLook(){
+    const def=storyDefaultLook(story);
+    setSessionLooks(m=>({...m,[storyKey]:def}));
+    setStoredLooks(m=>{const n={...m};delete n[storyKey];try{localStorage.setItem('mesaj-looks',JSON.stringify(n));}catch{}return n;});
+    syncLookUrl(storyKey,def);
+  }
 
   useEffect(()=>{
     const player=playerRef.current;if(!player)return;
@@ -403,7 +539,7 @@ function App(){
   function changeStory(key){
     const player=playerRef.current;
     if(player){player.pause();player.seekTo(0);}
-    setPlaying(false);setStarted(false);setFrame(0);setError('');setStoryKey(key);const u=new URL(window.location.href);u.searchParams.set('story',key);window.history.replaceState(null,'',u);
+    setPlaying(false);setStarted(false);setFrame(0);setError('');setStoryKey(key);const nextStory=STORIES[key].data;const nextLook=storedLooks[key]||storyDefaultLook(nextStory);syncLookUrl(key,nextLook);
   }
 
   const sceneIndex=Math.max(0,scenes.findLastIndex(s=>frame>=s.frame));
@@ -451,7 +587,8 @@ function App(){
           <span className="timecode muted-time">{formatClock(VIDEO_DURATION,FPS)}</span>
           <button className="sound-control" onClick={toggleSound} aria-label={muted?'Sesi aç':'Sesi kapat'}><Icon name={muted?'mute':'volume'}/></button>
         </div>
-        <ExportPanel storyKey={storyKey} story={story} onBeforeRender={()=>playerRef.current?.pause()} />
+        <LookSettings storyKey={storyKey} story={story} look={look} onChange={updateLook} onReset={resetLook}/>
+        <ExportPanel storyKey={storyKey} story={story} look={look} onBeforeRender={()=>playerRef.current?.pause()} />
         {error&&<p className="player-error" role="alert">{error}</p>}
         <p className="preview-footnote">Kırmızı alanlar Instagram/TikTok arayüzüdür; MP4’e katman eklenmez.</p>
       </section>

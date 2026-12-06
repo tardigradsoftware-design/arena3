@@ -1,0 +1,65 @@
+[
+  {
+    "id": "spider-hero",
+    "title": "Örümcek Kahraman",
+    "cat": "erkek",
+    "src": "assets/wallpapers/spider-hero.jpg",
+    "thumb": "assets/wallpapers/thumbs/spider-hero.jpg"
+  },
+  {
+    "id": "night-drive",
+    "title": "Gece Sürüşü",
+    "cat": "erkek",
+    "src": "assets/wallpapers/night-drive.jpg",
+    "thumb": "assets/wallpapers/thumbs/night-drive.jpg"
+  },
+  {
+    "id": "stadium",
+    "title": "Stadyum Gecesi",
+    "cat": "erkek",
+    "src": "assets/wallpapers/stadium.jpg",
+    "thumb": "assets/wallpapers/thumbs/stadium.jpg"
+  },
+  {
+    "id": "galaxy",
+    "title": "Galaksi",
+    "cat": "uzay",
+    "src": "assets/wallpapers/galaxy.jpg",
+    "thumb": "assets/wallpapers/thumbs/galaxy.jpg"
+  },
+  {
+    "id": "gaming",
+    "title": "Neon Oyun Odası",
+    "cat": "erkek",
+    "src": "assets/wallpapers/gaming.jpg",
+    "thumb": "assets/wallpapers/thumbs/gaming.jpg"
+  },
+  {
+    "id": "mountain",
+    "title": "Alp Gölü",
+    "cat": "manzara",
+    "src": "assets/wallpapers/mountain.jpg",
+    "thumb": "assets/wallpapers/thumbs/mountain.jpg"
+  },
+  {
+    "id": "istanbul",
+    "title": "İstanbul Boğazı",
+    "cat": "manzara",
+    "src": "assets/wallpapers/istanbul.jpg",
+    "thumb": "assets/wallpapers/thumbs/istanbul.jpg"
+  },
+  {
+    "id": "motorcycle",
+    "title": "Café Racer",
+    "cat": "erkek",
+    "src": "assets/wallpapers/motorcycle.jpg",
+    "thumb": "assets/wallpapers/thumbs/motorcycle.jpg"
+  },
+  {
+    "id": "ocean",
+    "title": "Turkuaz Dalga",
+    "cat": "manzara",
+    "src": "assets/wallpapers/ocean.jpg",
+    "thumb": "assets/wallpapers/thumbs/ocean.jpg"
+  }
+]

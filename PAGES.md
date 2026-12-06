@@ -47,3 +47,12 @@ GitHub varsayılan olarak yalnızca `main` branch'inin Pages yayınlamasına izi
 3. Başarısız çalıştırmada **Re-run failed jobs** de (veya ajan "gh run rerun" ile tetikleyebilir).
 
 Alternatif: değişiklikler `main` branch'ine merge edilirse ek kural gerekmeden otomatik yayınlanır.
+
+## Tarayıcı şişmesi & klasör seçimi (güncel davranış)
+- Tüm MP4'ler `render-videos.yml` ile GitHub sunucusunda üretilip `public/videos/` altına yayınlanır; telefonda render yapmak gerekmez.
+- Ana buton hazır MP4'ü kullanır:
+  - **Masaüstü Chrome/Edge**: `showSaveFilePicker` ile seçtiğin klasöre yazar.
+  - **Android / iPhone**: `navigator.share({files})` ile sistem paylaşım menüsünü açar (iPhone: *Dosyalara Kaydet*, Android: *Drive* veya *Dosyalar → Kaydet*). Paylaşım başarısız olursa **asla sessizce İndirilenler'e düşmez**, hatayı gösterir.
+  - *İndirilenler'e indir* yalnızca açıkça seçilirse Downloads klasörünü kullanır.
+- Gelişmiş bölümde masaüstü **Klasör seç ve doğrudan diske yaz** modu `outputWritable` + `seek(position)` adaptörüyle MP4'ü RAM'de biriktirmeden doğrudan seçilen dosyaya akıtır.
+- Mobil medya önbelleği 64 MB ile sınırlıdır; `Geçici dosyaları temizle` OPFS `__remotion_render:*` kalıntılarını siler ve kullanılan tarayıcı alanını MB olarak gösterir.

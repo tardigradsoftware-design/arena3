@@ -1,0 +1,112 @@
+name: Server-side MP4 render & publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-render even if MP4 already exists"
+        required: false
+        default: false
+        type: boolean
+  push:
+    branches:
+      - main
+      - arena/89d333db-arena3
+    paths:
+      - .github/workflows/render-videos.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-videos
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: yatirim
+            comp: YatirimciMertoShort
+            out: kanka-yatirimciyim.mp4
+          - key: dugun
+            comp: EskiSevgiliDugunShort
+            out: eski-sevgilim-evleniyormus.mp4
+          - key: maas
+            comp: MaasParaBiriktirmeShort
+            out: maas-ve-birikim.mp4
+          - key: banka
+            comp: BankaSirriShort
+            out: banka-sirri.mp4
+          - key: santaj
+            comp: SantajTersKoseShort
+            out: santajciya-ters-kose.mp4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Skip if MP4 already published
+        id: check
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ] || [ ! -s "public/videos/${{ matrix.out }}" ]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ensure Remotion browser
+        if: steps.check.outputs.needed == 'true'
+        run: npx remotion browser ensure
+      - name: Render MP4 on server
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          mkdir -p rendered
+          npx remotion render remotion-chat/src/entry.jsx "${{ matrix.comp }}" "rendered/${{ matrix.out }}" \
+            --codec=h264 --crf=20 --concurrency=4 --gl=swangle --log=info
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.needed == 'true'
+        with:
+          name: mp4-${{ matrix.key }}
+          path: rendered/${{ matrix.out }}
+          retention-days: 14
+
+  publish:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mp4-*
+          path: /tmp/mp4s
+          merge-multiple: true
+      - name: Commit new MP4s to public/videos
+        run: |
+          shopt -s nullglob
+          files=(/tmp/mp4s/*.mp4)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No newly rendered MP4s."
+            exit 0
+          fi
+          mkdir -p public/videos
+          cp /tmp/mp4s/*.mp4 public/videos/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/videos/*.mp4
+          if git diff --cached --quiet; then
+            echo "MP4s unchanged."
+            exit 0
+          fi
+          git commit -m "chore: publish server-rendered MP4s [skip pages]"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

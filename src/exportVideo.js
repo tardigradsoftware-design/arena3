@@ -17,18 +17,36 @@ export function fileNameFor(storyKey) {
   return names[storyKey] || `mesaj-${storyKey}.mp4`;
 }
 
-export function getSaveMode() {
-  if (typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function') return 'picker';
-  if (
-    typeof navigator !== 'undefined' &&
-    typeof navigator.canShare === 'function' &&
-    typeof navigator.share === 'function' &&
-    typeof File === 'function' &&
-    navigator.canShare({files: [new File(['x'], 'test.mp4', {type: 'video/mp4'})]})
-  ) {
-    return 'share';
+function makeTestFile() {
+  return new File(['x'], 'video.mp4', {type: 'video/mp4'});
+}
+
+export function supportsFolderPicker() {
+  return typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
+}
+
+export function supportsNativeShare() {
+  try {
+    return (
+      typeof navigator !== 'undefined' &&
+      typeof navigator.canShare === 'function' &&
+      typeof navigator.share === 'function' &&
+      typeof File === 'function' &&
+      navigator.canShare({files: [makeTestFile()]})
+    );
+  } catch {
+    return false;
   }
+}
+
+export function getSaveMode() {
+  if (supportsFolderPicker()) return 'picker';
+  if (supportsNativeShare()) return 'share';
   return 'download';
+}
+
+function isMobileDevice() {
+  return typeof navigator !== 'undefined' && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.deviceMemory && navigator.deviceMemory <= 4));
 }
 
 export async function checkMp4Support({scale = 1} = {}) {
@@ -51,7 +69,7 @@ export async function checkMp4Support({scale = 1} = {}) {
   }
 }
 
-export async function renderStoryMp4({storyKey, story, scale = 1, signal = null, frameRange = null, onProgress}) {
+export async function renderStoryMp4({storyKey, story, scale = 1, signal = null, frameRange = null, outputWritable = null, onProgress}) {
   const result = await renderMediaOnWeb({
     composition: {
       id: `mesaj-${storyKey}`,
@@ -72,53 +90,86 @@ export async function renderStoryMp4({storyKey, story, scale = 1, signal = null,
     container: 'mp4',
     scale,
     frameRange,
+    outputWritable,
     licenseKey: 'free-license',
     logLevel: 'error',
     hardwareAcceleration: 'no-preference',
-    mediaCacheSizeInBytes: 256 * 1024 * 1024,
+    mediaCacheSizeInBytes: (isMobileDevice() ? 64 : 128) * 1024 * 1024,
     signal,
     onProgress: ({progress, renderedFrames, encodedFrames}) => {
       onProgress?.({progress, renderedFrames, encodedFrames});
     },
   });
+  if (outputWritable) return null;
   return await result.getBlob();
 }
 
 /**
- * Must be called directly from a click/tap handler so mobile user activation is intact.
- * Order: native folder picker -> native phone share sheet ("Dosyalara Kaydet") -> Downloads.
+ * Desktop Chrome/Edge: ask for folder/file BEFORE rendering and stream MP4 chunks
+ * straight to that file on disk. No in-memory MP4 Blob, no Downloads copy.
  */
-export async function saveMp4File(blob, filename) {
-  const file = new File([blob], filename, {type: 'video/mp4'});
 
-  if (typeof window.showSaveFilePicker === 'function') {
-    try {
-      const handle = await window.showSaveFilePicker({
-        suggestedName: filename,
-        types: [{description: 'MP4 Video', accept: {'video/mp4': ['.mp4']}}],
-      });
-      const writable = await handle.createWritable();
-      await writable.write(blob);
-      await writable.close();
-      return 'picker';
-    } catch (err) {
-      if (err?.name === 'AbortError') return 'cancelled';
-    }
-  }
-
-  if (typeof navigator.canShare === 'function' && typeof navigator.share === 'function' && navigator.canShare({files: [file]})) {
-    try {
-      await navigator.share({files: [file], title: filename.replace(/\.mp4$/i, '')});
-      return 'share';
-    } catch (err) {
-      if (err?.name === 'AbortError') return 'cancelled';
-    }
-  }
-
-  return downloadBlob(blob, filename);
+/**
+ * Remotion's StreamTarget emits {data, position} (out-of-order header/moov writes).
+ * FileSystemWritableFileStream requires explicit seek() + write(data).
+ */
+export function toFileSystemWritable(writable) {
+  return new WritableStream({
+    async write(chunk) {
+      if (chunk && typeof chunk.position === 'number' && chunk.data !== undefined) {
+        await writable.seek(chunk.position);
+        await writable.write(chunk.data);
+      } else {
+        await writable.write(chunk);
+      }
+    },
+    async close() { try { await writable.close(); } catch { /* already closed */ } },
+    async abort(reason) { try { await writable.abort(reason); } catch { /* ignore */ } },
+  });
 }
 
-export function downloadBlob(blob, filename) {
+export async function renderStoryDirectToFolder({storyKey, story, scale = 1, signal = null, onProgress}) {
+  const handle = await window.showSaveFilePicker({
+    suggestedName: fileNameFor(storyKey),
+    types: [{description: 'MP4 Video', accept: {'video/mp4': ['.mp4']}}],
+  });
+  const writable = await handle.createWritable();
+  try {
+    await renderStoryMp4({storyKey, story, scale, signal, outputWritable: toFileSystemWritable(writable), onProgress});
+  } finally {
+    try { await writable.close(); } catch { /* already closed by muxer */ }
+  }
+  return handle.name || fileNameFor(storyKey);
+}
+
+/**
+ * Mobile folder choice goes through the native OS share sheet (Dosyalara Kaydet / Drive / Dosyalar).
+ * Must be called synchronously from a tap handler with an already-loaded Blob.
+ * NEVER silently falls back to Downloads on error.
+ */
+export async function shareMp4File(blob, filename) {
+  if (!supportsNativeShare()) {
+    throw new Error('Bu tarayıcı dosya paylaşım menüsünü desteklemiyor. Sayfayı telefonun Chrome veya Safari tarayıcısında aç (WhatsApp/Instagram içi tarayıcıda değil).');
+  }
+  const file = blob instanceof File && blob.name === filename
+    ? blob
+    : new File([blob], filename, {type: 'video/mp4'});
+  try {
+    await navigator.share({files: [file], title: filename.replace(/\.mp4$/i, '')});
+    return 'share';
+  } catch (err) {
+    if (err?.name === 'AbortError') return 'cancelled';
+    if (err?.name === 'NotAllowedError') {
+      throw new Error('Paylaşım izni zaman aşımına uğradı; butona tekrar dokun.');
+    }
+    throw new Error(`Paylaşım menüsü açılamadı (${err?.name || 'hata'}). İndirilenler’e düşürmedim.`);
+  }
+}
+
+/**
+ * Explicit Downloads fallback only when user chooses it.
+ */
+export function downloadMp4File(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -127,6 +178,36 @@ export function downloadBlob(blob, filename) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  setTimeout(() => URL.revokeObjectURL(url), 15_000);
   return 'download';
+}
+
+/**
+ * Removes Remotion OPFS temp files so browser storage never accumulates across renders.
+ */
+export async function purgeRenderTempFiles() {
+  let removed = 0;
+  try {
+    if (navigator.storage?.getDirectory) {
+      const root = await navigator.storage.getDirectory();
+      const names = [];
+      for await (const [name] of root.entries()) {
+        if (name.startsWith('__remotion_render:')) names.push(name);
+      }
+      for (const name of names) {
+        try { await root.removeEntry(name); removed++; } catch { /* in use */ }
+      }
+    }
+  } catch { /* OPFS unavailable */ }
+  return removed;
+}
+
+export async function getBrowserStorageMb() {
+  try {
+    if (!navigator.storage?.estimate) return null;
+    const {usage} = await navigator.storage.estimate();
+    return typeof usage === 'number' ? usage / (1024 * 1024) : null;
+  } catch {
+    return null;
+  }
 }

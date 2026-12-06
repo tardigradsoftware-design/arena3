@@ -6,6 +6,7 @@ import santajStory from './santaj-story.json';
 import maasStory from './maas-story.json';
 import dugunStory from './dugun-story.json';
 import yatirimStory from './yatirim-story.json';
+import patronStory from './patron-story.json';
 
 const sampleStory = {
   fps: FPS,
@@ -80,6 +81,15 @@ export const RemotionRoot = () => (
       width={720}
       height={1280}
       defaultProps={{dialogueSrc: null, storyData: yatirimStory, uiSounds: true, contactName: yatirimStory.contactName}}
+    />
+    <Composition
+      id="PatronIstenCikaramazShort"
+      component={ChatVideo}
+      durationInFrames={patronStory.durationInFrames}
+      fps={patronStory.fps}
+      width={720}
+      height={1280}
+      defaultProps={{dialogueSrc: null, storyData: patronStory, uiSounds: true, contactName: patronStory.contactName}}
     />
   </>
 );

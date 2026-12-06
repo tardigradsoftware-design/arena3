@@ -7,10 +7,18 @@ import bankaStory from '../remotion-chat/src/banka-story.json';
 import maasStory from '../remotion-chat/src/maas-story.json';
 import dugunStory from '../remotion-chat/src/dugun-story.json';
 import yatirimStory from '../remotion-chat/src/yatirim-story.json';
+import patronStory from '../remotion-chat/src/patron-story.json';
 import {EXPORT_QUALITIES, checkMp4Support, downloadMp4File, fileNameFor, getBrowserStorageMb, purgeRenderTempFiles, renderStoryMp4, shareMp4File, toFileSystemWritable, supportsFolderPicker, supportsNativeShare} from './exportVideo.js';
 import './styles.css';
 
 const STORIES = {
+  patron: {
+    data: patronStory,
+    headline: <>Patron beni<br/><em>işten çıkaramaz!</em></>,
+    description: 'Merto patrona meydan okuyup toplantıyı terk ettiğini anlatıyor; Aga ise devrimin tam mesai bitimine denk geldiğini fark ediyor.',
+    out: 'out/patron-isten-cikaramaz.mp4',
+    sceneDefs: [[0, 'Patronla papaz oldum'], ['p09', 'Toplantı bitmişti'], ['p13', 'Çıkışımı vermişler'], ['p14', 'Erken kutlama']],
+  },
   yatirim: {
     data: yatirimStory,
     headline: <>Ben artık<br/><em>yatırımcıyım!</em></>,
@@ -356,7 +364,7 @@ function InstallAppButton() {
 
 function App(){
   const playerRef=useRef(null);
-  const [storyKey,setStoryKey]=useState(()=>{const q=new URLSearchParams(window.location.search).get('story');return STORIES[q]?q:'yatirim';});
+  const [storyKey,setStoryKey]=useState(()=>{const q=new URLSearchParams(window.location.search).get('story');return STORIES[q]?q:'patron';});
   const [showGuides,setShowGuides]=useState(false);
   const [frame,setFrame]=useState(0);
   const [playing,setPlaying]=useState(false);
